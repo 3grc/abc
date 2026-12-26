@@ -38,18 +38,18 @@
 :root {
   --ink: #1e2b2a;
   --ink-soft: #40504d;
-  --muted: #7a8783;
+  --muted: #68766f;
   --muted-2: #9aa39f;
-  --paper: #f5f0e6;
-  --paper-deep: #eee6d7;
-  --card: #fffdf8;
-  --card-soft: #fbf7ef;
-  --line: #e3d9c9;
-  --line-strong: #d4c6b2;
-  --accent: #d45a3e;
-  --accent-dark: #b7472e;
-  --accent-soft: #f7e3dc;
-  --teal: #2f6d62;
+  --paper: #f6f7f3;
+  --paper-deep: #e8eee8;
+  --card: #fff;
+  --card-soft: #f7f9f6;
+  --line: #e1e6df;
+  --line-strong: #c3cfc5;
+  --accent: #20634f;
+  --accent-dark: #174c3c;
+  --accent-soft: #e2f1e9;
+  --teal: #246752;
   --teal-soft: #e2eeea;
   --gold: #b98a3f;
   --gold-soft: #f4ead4;
@@ -60,13 +60,15 @@
   --cream-muted: #aebbb5;
   --danger: #b33a32;
   --danger-soft: #f8e4e1;
-  --shadow-sm: 0 1px 2px rgba(35, 42, 36, .04), 0 6px 18px rgba(35, 42, 36, .04);
+  --shadow-sm: 0 2px 5px rgba(35, 42, 36, .035);
   --shadow-md: 0 12px 38px rgba(35, 42, 36, .09);
   --shadow-lg: 0 28px 80px rgba(17, 27, 24, .22);
   --radius: 16px;
   --radius-sm: 10px;
+  --sans: var(--font-sans);
+  --soft: var(--ink-soft);
   --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
-  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Noto Serif CJK SC", serif;
   --font-mono: "SFMono-Regular", "Cascadia Code", "Consolas", monospace;
 }
 
@@ -80,10 +82,7 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.6;
-  background:
-    radial-gradient(circle at 12% -10%, rgba(255, 250, 238, .95) 0, transparent 38%),
-    radial-gradient(circle at 95% 0%, rgba(226, 238, 234, .55) 0, transparent 32%),
-    var(--paper);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -95,6 +94,7 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 svg { display: block; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 [hidden] { display: none !important; }
 
 .icon {
@@ -230,41 +230,11 @@ svg { display: block; }
   background: rgba(255, 255, 255, .1);
   border-radius: 20px;
 }
-.nav-dot {
-  margin-left: auto;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(212, 90, 62, .14);
-}
 .sidebar-foot {
   position: relative;
   z-index: 1;
   margin-top: auto;
   padding: 18px 10px 2px;
-}
-.sidebar-quote {
-  padding: 15px 14px 13px;
-  border: 1px solid rgba(255, 255, 255, .075);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .025);
-}
-.quote-mark {
-  display: block;
-  height: 12px;
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-size: 26px;
-  line-height: 1;
-}
-.sidebar-quote p {
-  margin: 2px 0 0;
-  color: #c7d0cb;
-  font-family: var(--font-serif);
-  font-size: 12.5px;
-  line-height: 1.75;
-  letter-spacing: .02em;
 }
 .sidebar-meta {
   display: flex;
@@ -351,9 +321,9 @@ svg { display: block; }
 .btn-primary {
   color: #fffaf3;
   background: var(--accent);
-  box-shadow: 0 8px 18px rgba(212, 90, 62, .18);
+  box-shadow: 0 3px 7px #1d564518;
 }
-.btn-primary:hover { background: var(--accent-dark); box-shadow: 0 10px 22px rgba(212, 90, 62, .24); }
+.btn-primary:hover { background: var(--accent-dark); box-shadow: 0 4px 10px #1d564527; }
 .btn-ghost {
   color: var(--ink-soft);
   background: var(--card);
@@ -427,142 +397,6 @@ svg { display: block; }
   border: 0;
 }
 
-/* ---------- dashboard ---------- */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, .75fr);
-  gap: 18px;
-  margin-bottom: 18px;
-}
-.hero-main {
-  position: relative;
-  overflow: hidden;
-  min-height: 238px;
-  padding: 30px 34px;
-  color: var(--cream);
-  background:
-    radial-gradient(circle at 92% 10%, rgba(212, 90, 62, .19) 0, transparent 38%),
-    linear-gradient(125deg, #172522 0%, #203a34 100%);
-  border: 0;
-  border-radius: 20px;
-  box-shadow: var(--shadow-md);
-}
-.hero-main::before {
-  content: "";
-  position: absolute;
-  right: -80px;
-  bottom: -150px;
-  width: 390px;
-  height: 390px;
-  border: 1px solid rgba(247, 241, 229, .12);
-  border-radius: 50%;
-}
-.hero-main::after {
-  content: "";
-  position: absolute;
-  right: 56px;
-  top: 38px;
-  width: 94px;
-  height: 94px;
-  border: 1px solid rgba(247, 241, 229, .14);
-  border-radius: 50%;
-  box-shadow: 0 0 0 24px rgba(247, 241, 229, .02);
-}
-.hero-kicker {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #c4d3cb;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .16em;
-}
-.hero-kicker::before {
-  content: "";
-  width: 24px;
-  height: 1px;
-  background: var(--accent);
-}
-.hero-title {
-  position: relative;
-  z-index: 1;
-  max-width: 560px;
-  margin: 18px 0 12px;
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: .01em;
-}
-.hero-title em { color: #edb49f; font-style: normal; }
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 500px;
-  margin: 0;
-  color: #b9c8c1;
-  font-size: 12.5px;
-  line-height: 1.8;
-}
-.hero-actions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-.hero-actions .btn-ghost {
-  color: var(--cream);
-  background: rgba(255, 255, 255, .06);
-  border-color: rgba(255, 255, 255, .13);
-}
-.hero-actions .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
-
-.review-teaser {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 24px 20px;
-  background: linear-gradient(160deg, #fffdf8 0%, #f8efe1 100%);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: var(--shadow-sm);
-}
-.review-teaser::after {
-  content: "";
-  position: absolute;
-  right: -44px;
-  top: -52px;
-  width: 150px;
-  height: 150px;
-  border: 1px solid rgba(212, 90, 62, .16);
-  border-radius: 50%;
-}
-.teaser-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.teaser-label { color: var(--muted); font-size: 10.5px; letter-spacing: .12em; font-weight: 700; }
-.teaser-badge {
-  padding: 4px 8px;
-  color: var(--teal);
-  font-size: 9.5px;
-  font-weight: 700;
-  background: var(--teal-soft);
-  border-radius: 20px;
-}
-.teaser-number {
-  margin: 7px 0 -2px;
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-size: 70px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -.04em;
-}
-.teaser-number span { margin-left: 6px; color: var(--muted); font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.teaser-copy { margin: 9px 0 18px; color: var(--ink-soft); font-size: 12px; line-height: 1.65; }
 .teaser-list {
   display: flex;
   flex-wrap: wrap;
@@ -577,16 +411,6 @@ svg { display: block; }
   background: rgba(255, 255, 255, .72);
   border: 1px solid var(--line);
   border-radius: 20px;
-}
-.teaser-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; }
-.teaser-foot .btn { flex: 1; }
-.teaser-foot .icon-btn { border-color: var(--line); background: var(--card); }
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
 }
 .stat-card {
   position: relative;
@@ -628,45 +452,6 @@ svg { display: block; }
   gap: 18px;
   margin-bottom: 18px;
 }
-.due-list { display: flex; flex-direction: column; gap: 2px; }
-.due-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 4px;
-  border-bottom: 1px solid rgba(227, 217, 201, .65);
-  cursor: pointer;
-  transition: background .16s ease;
-}
-.due-item:last-child { border-bottom: 0; }
-.due-item:hover { background: rgba(247, 241, 229, .55); }
-.due-index {
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  background: var(--card-soft);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-}
-.due-main { min-width: 0; flex: 1; }
-.due-title {
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.due-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; color: var(--muted); font-size: 9.5px; }
-.due-meta .dot { width: 2px; height: 2px; background: var(--muted-2); border-radius: 50%; }
-.due-item .icon { color: var(--muted-2); }
-.empty-mini { padding: 18px 0 10px; color: var(--muted); text-align: center; font-size: 12px; }
-
 .subject-bars { display: flex; flex-direction: column; gap: 13px; }
 .subject-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 24px; align-items: center; gap: 10px; }
 .subject-name { color: var(--ink-soft); font-size: 11px; }
@@ -676,7 +461,6 @@ svg { display: block; }
 .subject-row:nth-child(3n) .subject-fill { background: var(--accent); }
 .subject-num { color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; text-align: right; }
 
-.recent-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .q-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .q-card {
   position: relative;
@@ -707,9 +491,9 @@ svg { display: block; }
 }
 .q-status { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 9.5px; white-space: nowrap; }
 .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted-2); }
-.status-dot.review { background: var(--gold); }
-.status-dot.mastered { background: var(--teal); }
-.status-dot.new { background: var(--accent); }
+.status-dot.review { background: var(--teal); }
+.status-dot.mastered { background: var(--blue); }
+.status-dot.new { background: #bd6132; }
 .q-title {
   display: -webkit-box;
   overflow: hidden;
@@ -811,7 +595,7 @@ svg { display: block; }
   transition: .16s ease;
 }
 .chip:hover { color: var(--ink); background: rgba(30, 43, 42, .04); }
-.chip.active { color: var(--accent-dark); background: var(--accent-soft); border-color: #efc9bf; }
+.chip.active { color: var(--accent-dark); background: var(--accent-soft); border-color: #b5d9c7; }
 .chip .count { margin-left: 5px; opacity: .65; font-family: var(--font-mono); font-size: 9px; }
 .results-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 2px 13px; color: var(--muted); font-size: 10.5px; }
 .results-meta strong { color: var(--ink-soft); font-weight: 600; }
@@ -1248,8 +1032,7 @@ kbd {
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
   .main { padding-left: 28px; padding-right: 28px; }
-  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); }
-  .stat-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .sidebar {
@@ -1274,9 +1057,7 @@ kbd {
   .main { margin-left: 0; padding: 22px 20px 60px; }
   .topbar { margin-bottom: 18px; }
   .page-title { font-size: 26px; }
-  .hero, .review-hero, .dash-grid, .chart-grid, .settings-grid { grid-template-columns: 1fr; }
-  .hero-main { min-height: 0; padding: 26px; }
-  .review-teaser { min-height: 0; }
+  .review-hero, .dash-grid, .chart-grid, .settings-grid { grid-template-columns: 1fr; }
   .q-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; gap: 16px; }
   .modal-body { padding: 18px; }
@@ -1297,9 +1078,7 @@ kbd {
   .nav-count { min-width: 17px; height: 17px; padding: 0 4px; }
   .page-head { flex-direction: column; align-items: flex-start; gap: 10px; }
   .page-head .btn { white-space: nowrap; }
-  .hero-title { font-size: 29px; }
-  .hero-main { padding: 22px; }
-  .stat-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .stat-card { padding: 14px; }
   .stat-value { font-size: 28px; }
   .stat-label { font-size: 9px; }
@@ -1511,16 +1290,13 @@ kbd {
 
 @media (max-width: 900px) {
   .main { width: 100%; max-width: 100%; overflow-x: hidden; }
-  .hero, .card, .settings-card, .topbar { max-width: 100%; }
-  .hero-title { overflow-wrap: anywhere; }
+  .card, .settings-card, .topbar { max-width: 100%; }
 }
 
 @media (max-width: 900px) {
   .bottom-nav { width: 100%; max-width: 100vw; overflow: hidden; }
   .bottom-nav button { flex: 1 1 0; min-width: 0; padding-left: 1px; padding-right: 1px; }
   .bottom-nav button span { white-space: nowrap; }
-  .hero-main { max-width: 100%; }
-  .hero-title { max-width: 100%; word-break: break-word; }
 }
 
 @media (max-width: 900px) {
@@ -1557,15 +1333,6 @@ kbd {
 }
 
 /* ---------- AI 聊天助手 ---------- */
-.ai-chat-fab {
-  position: fixed; right: 22px; bottom: 24px; z-index: 92;
-  display: flex; align-items: center; gap: 7px;
-  border: 0; border-radius: 999px; padding: 12px 16px;
-  background: var(--accent); color: #fff;
-  font: 700 12px/1 var(--sans); box-shadow: 0 12px 28px rgba(212,90,62,.3);
-  cursor: pointer;
-}
-.ai-chat-fab .icon { width: 18px; height: 18px; }
 .ai-chat-overlay { position: fixed; inset: 0; z-index: 1500; pointer-events: none; }
 .ai-chat-panel {
   pointer-events: auto; position: absolute; right: 22px; bottom: 84px;
@@ -1594,8 +1361,6 @@ kbd {
 .ai-chat-foot { padding: 0 12px 9px; background: var(--card); color: var(--muted); font-size: 9px; }
 body.chat-open { overflow: hidden; }
 @media (max-width: 900px) {
-  .ai-chat-fab { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); padding: 10px 13px; }
-  .ai-chat-fab span { display: none; }
   .ai-chat-panel { right: 0; bottom: 0; width: 100vw; height: 100dvh; max-height: none; border-radius: 0; border: 0; }
   .ai-chat-head { padding-top: calc(13px + env(safe-area-inset-top)); }
   .ai-chat-foot { padding-bottom: calc(9px + env(safe-area-inset-bottom)); }
@@ -1669,8 +1434,6 @@ body.chat-open { overflow: hidden; }
 /* ---------- 紧凑模式 ---------- */
 body.compact-ui .main { padding-top: 18px; }
 body.compact-ui .topbar { margin-bottom: 15px; }
-body.compact-ui .hero-main { min-height: 198px; padding: 22px 26px; }
-body.compact-ui .hero-title { font-size: clamp(24px, 2.5vw, 34px); margin-top: 13px; }
 body.compact-ui .card-pad,
 body.compact-ui .settings-card { padding: 16px; }
 body.compact-ui .stat-card { padding: 14px 15px 12px; }
@@ -1679,55 +1442,6 @@ body.compact-ui .settings-grid { gap: 12px; }
 body.compact-ui .wizard-step { padding: 7px 0; }
 body.compact-ui .q-grid { gap: 10px; }
 body.compact-ui .settings-group-title { margin-top: 0; }
-
-/* ---------- 方案 A：轻量学习台 ---------- */
-.dash-light { display: flex; flex-direction: column; gap: 16px; }
-.dash-top-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr); gap: 16px; }
-.dash-focus { position: relative; overflow: hidden; min-height: 230px; padding: 28px 30px; border-radius: 20px; color: var(--cream); background: radial-gradient(circle at 92% 8%, rgba(212,90,62,.2) 0, transparent 38%), linear-gradient(125deg,#172522,#203a34); box-shadow: var(--shadow-md); }
-.dash-focus::after { content: ""; position: absolute; right: -60px; bottom: -140px; width: 300px; height: 300px; border: 1px solid rgba(247,241,229,.13); border-radius: 50%; }
-.dash-kicker { position: relative; z-index: 1; color: #c4d3cb; font-size: 9px; font-weight: 700; letter-spacing: .18em; }
-.dash-focus h2 { position: relative; z-index: 1; margin: 14px 0 7px; font-family: var(--font-serif); font-size: clamp(27px, 2.5vw, 36px); line-height: 1.35; }
-.dash-focus h2 em { color: #edb49f; font-style: normal; }
-.dash-focus p { position: relative; z-index: 1; margin: 0; color: #b9c8c1; font-size: 11.5px; }
-.dash-progress { position: relative; z-index: 1; height: 6px; margin: 22px 0 17px; border-radius: 8px; background: rgba(255,255,255,.13); overflow: hidden; }
-.dash-progress span { display: block; height: 100%; border-radius: inherit; background: #edb49f; }
-.dash-focus-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.dash-streak { padding: 7px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 99px; color: #c4d3cb; font-size: 10px; }
-.dash-quick { padding: 24px; display: flex; flex-direction: column; }
-.dash-quick h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 19px; }
-.dash-quick p { margin: 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.65; }
-.dash-quick .btn { width: 100%; }
-.dash-quick-note { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 9.5px; line-height: 1.6; }
-.dash-two, .dash-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px; }
-.dash-recent { display: flex; flex-direction: column; }
-.dash-recent-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(227,217,201,.65); cursor: pointer; }
-.dash-recent-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.dash-num { flex: 0 0 auto; padding: 6px 5px; color: var(--muted); font: 9px/1 var(--font-mono); border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-.dash-recent-main { flex: 1; min-width: 0; }
-.dash-recent-title { overflow: hidden; font-size: 12px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.dash-recent-meta { margin-top: 4px; overflow: hidden; color: var(--muted); font-size: 9.5px; white-space: nowrap; text-overflow: ellipsis; }
-.dash-pill { flex: 0 0 auto; padding: 3px 7px; color: var(--gold); background: var(--gold-soft); border-radius: 99px; font-size: 9px; }
-.dash-pill.review { color: var(--teal); background: var(--teal-soft); }
-.dash-pill.mastered { color: var(--teal); background: #e2eee9; }
-.dash-weak { display: flex; flex-direction: column; gap: 12px; }
-.dash-weak-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--soft); font-size: 10.5px; }
-.dash-weak-label strong { color: var(--muted); font-weight: 500; }
-.dash-weak-track { height: 6px; overflow: hidden; border-radius: 10px; background: #eee5d7; }
-.dash-weak-track span { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
-.dash-weak-row:nth-child(2) .dash-weak-track span { background: var(--gold); }
-.dash-weak-row:nth-child(3) .dash-weak-track span { background: var(--accent); }
-.dash-ai-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 9px 10px; border: 1px solid #eadfce; border-radius: 10px; background: #f7f1e5; color: var(--soft); font-size: 10px; line-height: 1.5; }
-.dash-ai-strip .btn { flex: 0 0 auto; }
-.dash-plan-nums { display: flex; gap: 24px; margin-top: 3px; flex-wrap: wrap; }
-.dash-plan-nums strong { display: block; font-family: var(--font-serif); font-size: 26px; line-height: 1; }
-.dash-plan-nums span { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; }
-.dash-plan-bar { height: 6px; margin-top: 15px; overflow: hidden; border-radius: 8px; background: #eee5d7; }
-.dash-plan-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-.dash-quote { margin: 0 0 13px; color: var(--soft); font-family: var(--font-serif); font-size: 14px; line-height: 1.75; }
-@media (max-width: 900px) {
-  .dash-top-grid, .dash-two, .dash-bottom-grid { grid-template-columns: 1fr; }
-  .dash-focus { padding: 24px; }
-}
 
 /* ---------- 方案 C：沉浸复习 ---------- */
 .review-v2 { padding: 20px clamp(14px, 3.5vw, 48px); background: radial-gradient(circle at 50% -10%, rgba(212,90,62,.16) 0, transparent 38%), #12201d; }
@@ -1775,8 +1489,6 @@ body.force-desktop .bottom-nav { display: none !important; }
   body.force-desktop .sidebar { display: flex !important; }
   body.force-desktop .main { width: calc(100vw - 244px); max-width: calc(100vw - 244px); margin-left: 244px; }
   body.force-desktop .settings-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  body.force-desktop .dash-top-grid { grid-template-columns: minmax(0,1.35fr) minmax(230px,.65fr); }
-  body.force-desktop .dash-two, body.force-desktop .dash-bottom-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); }
   body.force-desktop .topbar { margin-bottom: 20px; }
 }
 
@@ -1788,66 +1500,15 @@ body.force-desktop .bottom-nav { display: none !important; }
   body.force-desktop .main { width: calc(100vw - 244px) !important; max-width: calc(100vw - 244px) !important; }
 }
 
-/* ---------- A+B：安装到桌面 / 使用说明入口 ---------- */
-.promo-top-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--soft); font: 600 10.5px/1 var(--sans); cursor: pointer; white-space: nowrap; }
-.promo-top-btn:hover { border-color: var(--accent); color: var(--accent); }
-.promo-top-btn .icon { width: 14px; height: 14px; }
-.promo-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 11px 14px; border: 1px solid #e8d6b4; border-radius: 12px; background: #fff8e8; box-shadow: 0 4px 14px rgba(35,42,36,.035); }
-.promo-mark { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #f4ead4; color: var(--gold); font: 700 15px/1 var(--font-serif); }
-.promo-text { flex: 1; min-width: 0; color: var(--soft); font-size: 11px; line-height: 1.55; }
-.promo-text strong { display: block; margin-bottom: 1px; color: var(--ink); font-size: 12px; }
-.promo-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
-.promo-actions .btn { padding: 7px 9px; font-size: 10px; }
-.promo-close { border: 0; background: transparent; color: #9a8a70; font-size: 17px; line-height: 1; padding: 4px 5px; cursor: pointer; }
-.sidebar-help-link { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding: 7px 3px 0; border-top: 1px solid rgba(255,255,255,.08); color: #aebbb5; text-decoration: none; font-size: 10px; }
-.sidebar-help-link:hover { color: #fff; }
-.sidebar-help-link .icon { width: 13px; height: 13px; }
-@media (max-width: 900px) {
-  .promo-top-btn span { display: none; }
-  .promo-top-btn { padding: 7px 8px; }
-  .promo-banner { flex-wrap: wrap; }
-  .promo-actions { width: 100%; justify-content: flex-end; }
-}
-@media (max-width: 640px) {
-  .promo-text { font-size: 10px; }
-  .promo-mark { display: none; }
-}
-
-/* 使用说明主导航入口 */
-.nav-item.nav-help { text-decoration: none; }
-.nav-help-badge { margin-left: auto; padding: 2px 5px; border-radius: 8px; background: rgba(185,138,63,.16); color: #d8b46b; font-size: 8px; line-height: 1.4; white-space: nowrap; }
-@media (max-width: 900px) {
-  .nav-item.nav-help { display: none; }
-}
-
-/* 平板横屏 / 强制桌面布局下的卡片防挤压 */
-@media (max-width: 1180px) {
-  .dash-two, .dash-bottom-grid { grid-template-columns: 1fr !important; }
-  .dash-two .card, .dash-bottom-grid .card { min-width: 0; }
-  .dash-two .card-head, .dash-bottom-grid .card-head { flex-wrap: wrap; }
-  .dash-recent-title, .dash-recent-meta { white-space: normal; overflow-wrap: anywhere; }
-  .dash-weak-label span { min-width: 0; overflow-wrap: anywhere; }
-}
-
 /* 自动横屏：平板横过来时使用双栏，竖屏自动回退 */
 @media (orientation: landscape) and (min-width: 700px) {
-  body.auto-landscape .dash-two,
-  body.auto-landscape .dash-bottom-grid { grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr) !important; }
   body.auto-landscape .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   body.auto-landscape .card-head { flex-wrap: wrap; }
-  body.auto-landscape .dash-recent-title,
-  body.auto-landscape .dash-recent-meta { white-space: normal; overflow-wrap: anywhere; }
-  body.auto-landscape .dash-weak-label span { min-width: 0; overflow-wrap: anywhere; }
 }
 
 /* 不依赖 orientation 媒体查询的自动横屏类 */
-body.auto-landscape .dash-two,
-body.auto-landscape .dash-bottom-grid { grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr) !important; }
 body.auto-landscape .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 body.auto-landscape .card-head { flex-wrap: wrap; }
-body.auto-landscape .dash-recent-title,
-body.auto-landscape .dash-recent-meta { white-space: normal; overflow-wrap: anywhere; }
-body.auto-landscape .dash-weak-label span { min-width: 0; overflow-wrap: anywhere; }
 
 /* 平板自动横屏：左侧栏 200px */
 body.auto-landscape .sidebar { width: 200px !important; flex: 0 0 200px !important; padding-left: 12px !important; padding-right: 12px !important; }
@@ -1862,12 +1523,6 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 @media (max-width: 900px) {
   body.auto-landscape .main { width: calc(100vw - 200px) !important; max-width: calc(100vw - 200px) !important; }
 }
-
-/* 手动横屏入口 */
-.promo-top-btn.landscape-entry { border-color: #e5d2a8; background: #f4ead4; color: var(--gold); }
-.promo-top-btn.landscape-entry:hover { border-color: var(--gold); color: #9a6f2f; }
-.promo-top-btn.is-on,
-.promo-top-btn.landscape-entry.is-on { color: #fff; background: var(--accent); border-color: var(--accent); }
 
 /* ---------- 拍照框选 ---------- */
 .crop-overlay { position: fixed; inset: 0; z-index: 2200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; background: rgba(8,14,12,.96); color: #fff; }
@@ -2111,30 +1766,15 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   .topbar-right { gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
   .today-chip { display: none; }
   .topbar-right .btn { flex: 0 0 auto; white-space: nowrap; }
-  .dash-top-grid { grid-template-columns: 1fr !important; align-items: start; }
-  .dash-focus { min-height: 0; padding: 24px 26px; }
-  .dash-focus h2 { font-size: 30px; }
-  .dash-quick { min-height: 0; }
-  .dash-two, .dash-bottom-grid { grid-template-columns: 1fr !important; }
 }
 @media (max-width: 900px) {
   body.force-desktop .sidebar { width: 200px !important; flex-basis: 200px !important; }
   body.force-desktop .main { margin-left: 200px !important; width: calc(100vw - 200px) !important; max-width: calc(100vw - 200px) !important; padding: 20px 22px 60px; }
-  body.force-desktop .dash-top-grid,
-  body.force-desktop .dash-two,
-  body.force-desktop .dash-bottom-grid { grid-template-columns: 1fr !important; }
-  .topbar-right .promo-top-btn span { display: none; }
-  .dash-focus h2 { font-size: 27px; }
 }
 
 @media (min-width: 901px) and (max-width: 1180px) {
   .sidebar { width: 200px; flex-basis: 200px; }
   .main { margin-left: 200px; width: calc(100vw - 200px); max-width: calc(100vw - 200px); padding-left: 26px; padding-right: 26px; }
-  .dash-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
-  .dash-quick h3, .dash-quick p { grid-column: 1; }
-  .dash-quick .btn { grid-column: 2; grid-row: 1 / 3; width: auto; min-width: 190px; }
-  .dash-quick-note { grid-column: 1 / -1; margin-top: 8px; }
-  .dash-quick p { margin-bottom: 10px; }
 }
 
 
@@ -2148,8 +1788,6 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 
 
 /* 复习图片放大 + 知识框架前置 */
-.dash-two > .card:nth-child(1) { order: 2; }
-.dash-two > .card:nth-child(2) { order: 1; }
 .review-v2 .review-images { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .review-v2 .review-images img { width: 100%; max-width: 100%; max-height: 46vh; object-fit: contain; margin: 0 auto; cursor: zoom-in; background: var(--card-soft); }
 .image-zoom-hint { color: var(--muted); font-size: 9px; text-align: center; }
@@ -2161,6 +1799,279 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   .review-v2 .review-images img { max-height: 42vh; }
 }
 
+.toolbar { background: var(--card); }
+.toolbar .btn { height: 38px; }
+.toolbar select, .chip, .results-meta, .q-subject, .q-status, .q-tag, .q-foot,
+.legend-item, .stat-label, .stat-foot, .modal .field label, .modal .hint { font-size: 12px; }
+.modal .hint { color: var(--muted); }
+.chip .count { font-size: 11px; }
+.results-meta, .q-tag { overflow-wrap: anywhere; }
+.weak-chip { max-width: 100%; display: flex; gap: 10px; align-items: center; margin-bottom: 12px; height: auto; min-height: 34px; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .toolbar { gap: 7px; }
+  .toolbar .btn { padding: 0 10px; }
+  .toolbar .btn span { display: none; }
+  .toolbar .select { padding-left: 7px; padding-right: 20px; font-size: 12px; }
+  .filter-chips { gap: 2px; }
+  .chip { padding: 0 6px; height: 34px; font-size: 11px; }
+  .chip .count { margin-left: 3px; }
+  .donut-wrap { align-items: center; }
+}
+@media (max-width: 365px) {
+  .filter-chips { justify-content: space-between; }
+  .filter-chips .chip { padding: 0 4px; }
+  .chip .count { display: none; }
+  .toolbar .select { font-size: 11px; }
+}
+@media (max-width:900px) {
+  .toast-root { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+/* 学习总览与主导航 */
+.sidebar {
+  background: linear-gradient(165deg, #193e36 0%, #14342f 56%, #152f2b 100%);
+  overflow: auto;
+  scrollbar-width: thin;
+  isolation: isolate;
+}
+.sidebar::after {
+  inset: auto 0 0;
+  height: 34%;
+  opacity: .24;
+  background: url('./landscape.webp') 77% center/cover;
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(transparent, #000 60%, transparent 98%);
+}
+.sidebar .brand { padding: 6px 12px 32px; gap: 13px; }
+.brand-seal {
+  background: #c45439;
+  border: 1px solid #d47762;
+  box-shadow: inset 0 0 0 3px #c45439, inset 0 0 0 4px #efae92;
+  border-radius: 7px;
+}
+.brand-copy strong { letter-spacing: .1em; font-size: 21px; }
+.brand-copy small { font: 9px/1.3 Arial, sans-serif; letter-spacing: .18em; color: #adc2ba; }
+.nav { gap: 7px; }
+.nav-item { padding: 12px 16px; gap: 14px; font-size: 15px; color: #c5d5cf; }
+.nav-item .icon { width: 20px; height: 20px; }
+.nav-item.active { color: white; background: #326554; font-weight: 600; }
+.nav-item.active::before { display: none; }
+.nav-divider { margin: 12px 12px; border-top: 1px solid #ffffff21; }
+.nav-count { font: 500 12px/1 Arial, sans-serif; min-width: 23px; height: 21px; color: #e0ece7; }
+#navDueDot { background: #c65638; color: white; }
+.sidebar-foot { padding: 36px 15px 6px; }
+.sidebar-foot p { margin: 0 0 68px; color: #d7e4db; letter-spacing: .12em; font: 15px/1.9 var(--font-serif); }
+.sidebar-meta { color: #b9cdc4; font-size: 12px; gap: 10px; }
+.pulse-dot { background: #86d5af; }
+@media (max-width: 1180px) {
+  .sidebar-meta { font-size: 11px; letter-spacing: 0; white-space: nowrap; gap: 7px; }
+}
+@media (max-height: 790px) {
+  .sidebar-foot p { display: none; }
+}
+.topbar, .topbar-right { flex-wrap: nowrap; align-items: center; }
+.topbar { margin-bottom: 23px; }
+.topbar-left { flex: 0 1 auto; }
+.page-title { font: 700 28px/1.3 var(--font-serif); margin: 0; letter-spacing: .04em; }
+.mobile-logo { display: none; }
+#quickSearch, .more-tools summary {
+  height: 41px; background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; color: var(--muted); border-radius: 10px;
+}
+#quickSearch:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+#quickSearch button, .more-tools summary { width: 41px; justify-content: center; cursor: pointer; }
+#quickSearch button { display: grid; place-items: center; background: transparent; border: 0; height: 100%; }
+#quickSearch input { background: transparent; color: var(--ink); font-size: 14px; padding: 0; width: clamp(158px, 14vw, 238px); border: 0; outline: 0; }
+#quickSearch input::placeholder { color: #818984; }
+#quickSearch kbd { padding: 0 6px; margin: 0 10px; border: 1px solid var(--line); border-radius: 5px; font: 13px/20px var(--font-mono); }
+.topbar .btn { height: 41px; font-size: 14px; font-weight: 500; }
+.more-tools { position: relative; }
+.more-tools summary::-webkit-details-marker { display: none; }
+.more-tools summary .icon { width: 22px; height: 22px; color: var(--ink); }
+.more-tools > div {
+  position: absolute; z-index: 35; right: 0; top: calc(100% + 8px); width: 175px; padding: 6px;
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px; box-shadow: var(--shadow-md);
+}
+.more-tools :is(button,a) { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px; background: none; border: 0; border-radius: 8px; }
+.more-tools :is(button,a,summary):hover, .more-tools[open] summary { background: var(--teal-soft); }
+@media (min-width: 901px) {
+  .more-tools .mobile-tool { display: none; }
+}
+@media (display-mode: standalone) {
+  .more-tools [data-display-action="install"] { display: none; }
+}
+
+.study-home {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 20px;
+  container-type: inline-size; container-name: study;
+}
+.study-hero {
+  border-radius: 18px; padding: 30px 36px;
+  background: #e7f0e5 url('./landscape.webp') right 40%/cover no-repeat;
+  box-shadow: inset 0 0 0 1px #244d3a0d;
+  color: #193c31;
+}
+.study-date, .study-progress { display: flex; align-items: center; font-size: 14px; color: #405f53; gap: 9px; }
+.study-hero h2 { font: 700 clamp(28px,3.2cqw,39px)/1.45 var(--font-serif); margin: 10px 0 12px; }
+.study-hero em { font: 600 1.23em/1 Georgia,serif; color: #bd5034; }
+.study-progress { gap: 14px; font-size: 13px; }
+.study-track { background: #254b361c; width: min(18cqw,210px); height: 6px; overflow: hidden; border-radius: 6px; }
+.study-track i { display: block; height: 100%; background: #377961; border-radius: inherit; }
+.study-hero .btn { margin-top: 24px; height: 44px; padding: 0 21px; font-size: 15px; font-weight: 500; gap: 15px; }
+.study-panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow-sm); }
+.study-metrics, .focus-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+.metric { display: flex; align-items: center; text-align: left; padding: 21px 2cqw; gap: 16px; font-size: 14px; color: #616d67; transition: border-color .18s; }
+.metric:hover { border-color: #90b6a3; }
+.metric strong { display: block; margin-top: 5px; color: var(--ink); font: 600 29px/1.08 Arial, sans-serif; }
+.metric small { font: 400 13px var(--font-sans); margin-left: 6px; color: #63716b; }
+.metric-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; }
+.metric-icon .icon { width: 25px; height: 25px; }
+.jade { background: #e2f1e9; color: #28694f; }
+.blue { background: #e7f0fb; color: #4374b2; }
+.coral { background: #feede0; color: #c15d2d; }
+.violet { background: #f0eaf9; color: #8058ac; }
+.study-columns { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 20px; }
+.study-home section.study-panel { padding: 20px 24px 11px; }
+.panel-title, .panel-title h2, .panel-title button, .recent-entry, .study-advice, .focus-list button { display: flex; align-items: center; }
+.panel-title { justify-content: space-between; gap: 8px; margin-bottom: 8px; min-height: 32px; }
+.panel-title h2 { margin: 0; gap: 9px; font: 700 20px/1.4 var(--font-serif); }
+.panel-title h2 .icon { color: var(--teal); width: 21px; height: 21px; }
+.panel-title button, .recent-entry, .focus-list button { background: transparent; border: 0; padding: 0; }
+.panel-title button { color: var(--teal); font-size: 13px; gap: 4px; height: 32px; }
+.panel-title button:hover { text-decoration: underline; }
+.recent-entry { gap: 13px; width: 100%; padding: 13px 0; text-align: left; }
+.recent-entry + .recent-entry { border-top: 1px solid #edf0ec; }
+.subject-label { width: 64px; text-align: center; flex: none; padding: 4px; font-size: 12px; border-radius: 6px; }
+.recent-copy { flex: 1; min-width: 0; }
+.recent-copy strong, .recent-copy small, .subject-label, .focus-list span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-copy strong { font-size: 14px; font-weight: 500; }
+.recent-entry:hover strong, .focus-list button:hover span { color: var(--accent); text-decoration: underline; }
+.recent-copy small { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.recent-status { display: flex; align-items: center; gap: 6px; color: var(--teal); font-size: 12px; }
+.recent-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.recent-status.new { color: #ad581c; }
+.recent-status.mastered { color: #526c98; }
+.recent-entry .icon, .focus-list .icon { color: #9eaba4; }
+.trend-panel { display: flex; flex-direction: column; }
+#trendPeriod { background: #fafbf9; border: 1px solid var(--line); border-radius: 8px; height: 31px; padding: 0 8px; color: #53635b; font-size: 12px; }
+#trendGraph { flex: 1; display: flex; flex-direction: column; }
+#trendGraph p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+#trendGraph p span { margin-left: 13px; padding-left: 13px; border-left: 1px solid var(--line); }
+#trendGraph p b { color: var(--ink); font-size: 17px; }
+.trend-plot { display: flex; position: relative; flex: 1; min-height: 122px; margin: 24px 0 49px 24px; font-size: 12px; color: var(--muted); }
+.trend-grid { position: absolute; width: 100%; border-top: 1px dashed #e3e8e4; }
+.trend-grid:first-child { border-top-style: solid; }
+.trend-grid span { position: absolute; right: calc(100% + 10px); transform: translateY(-50%); }
+.trend-day { flex: 1; display: flex; justify-content: center; align-items: flex-end; position: relative; }
+.trend-day span { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
+.trend-day div { border-radius: 6px 6px 0 0; width: min(52%,30px); background: #a2cdbc; }
+.trend-day:last-child div, .trend-day:hover div { background: #2c705a; }
+.trend-day:last-child span { color: var(--teal); font-weight: 600; }
+.study-advice { padding: 11px 14px; gap: 8px; margin-bottom: 9px; border: 0; border-radius: 10px; background: #eef6f0; color: var(--teal); font-size: 14px; }
+.study-advice:hover { background: #e0f0e6; }
+.study-advice .icon:last-child { margin-left: auto; }
+.focus-list { gap: 10px; padding: 6px 0 11px; }
+.focus-list button { min-width: 0; gap: 10px; background: #f7f9f6; border-radius: 9px; padding: 13px; }
+.focus-list b { color: #477866; font: 600 14px Georgia,serif; }
+.focus-list small { margin-left: auto; flex: none; color: var(--muted); }
+@container study (min-width: 800px) {
+  .study-hero {
+    background-image: linear-gradient(90deg, #e8f1e5 18%, transparent 46%), url('./landscape.webp');
+    background-size: 100% 100%, auto 112%;
+  }
+}
+@container study (min-width: 1140px) {
+  .study-hero { padding-block: 37px; }
+}
+@container study (max-width: 900px) {
+  .study-hero { padding: 24px; }
+  .study-metrics, .study-columns { gap: 12px; }
+  .metric { gap: 10px; padding: 18px 12px; font-size: 13px; }
+  .metric-icon { width: 38px; height: 38px; border-radius: 11px; }
+  .metric-icon .icon { width: 21px; height: 21px; }
+  .metric strong { font-size: 25px; }
+  .study-home section.study-panel { padding: 15px 16px 8px; }
+  .study-columns { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
+  .recent-entry { gap: 8px; }
+  .recent-entry .icon { display: none; }
+  .focus-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container study (max-width: 710px) {
+  .study-hero { background-image: linear-gradient(90deg,#edf4eadd,transparent 74%),url('./landscape.webp'); }
+  .study-columns { grid-template-columns: minmax(0,1fr); }
+  .study-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric { padding: 14px; gap: 13px; }
+  .metric strong { font-size: 23px; margin-top: 1px; }
+  .metric small { font-size: 12px; }
+}
+@container study (max-width: 530px) {
+  .study-hero {
+    padding: 21px 18px; border-radius: 14px;
+    background-image: linear-gradient(90deg,#ecf4e9 1%,#ebf3e8bd 51%,transparent 90%),url('./landscape.webp');
+    background-size: cover, auto 100%; background-position: center, 68% center;
+  }
+  .study-date, .study-progress { gap: 7px; font-size: 12px; }
+  .study-date .icon { width: 15px; height: 15px; }
+  .study-hero h2 { margin: 10px 0; font-size: clamp(20px,6.2cqw,28px); }
+  .study-track { width: 24cqw; height: 5px; }
+  .study-hero .btn { font-size: 13px; height: 38px; padding: 0 15px; margin-top: 20px; gap: 8px; }
+  .panel-title h2 { font-size: 18px; }
+  .recent-entry { gap: 8px; }
+  .subject-label { width: 54px; font-size: 11px; }
+  .recent-copy strong { font-size: 13px; }
+  .recent-copy small, .recent-status { font-size: 11px; }
+  .recent-status { gap: 4px; }
+  .focus-list { grid-template-columns: 1fr; }
+}
+@container study (max-width: 335px) {
+  .metric { padding: 11px 8px; gap: 7px; }
+  .metric-icon { width: 32px; height: 32px; }
+}
+@media (max-width:900px) {
+  body:not(.force-desktop) .sidebar { display: none; }
+  .mobile-logo { display: grid; }
+  .topbar-left { gap: 10px; }
+  .topbar { margin-bottom: 16px; }
+  .page-title { font-size: 23px; }
+  .main { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .bottom-nav { background: #173c33; }
+  .bottom-nav button { font: 12px/1.45 var(--font-sans); color: #c8d9d2; }
+  .bottom-nav button.active { background: #326554; }
+  .bottom-nav button.active .icon { color: #fff; }
+  .study-home { gap: 14px; }
+}
+@media (max-width:760px), (min-width:901px) and (max-width:960px) {
+  #quickSearch :is(input,kbd) { display:none; }
+  #quickSearch button, .more-tools summary { width: 36px; }
+  #quickSearch, .more-tools summary, .topbar .btn-primary { height: 38px; }
+  .page-title { font-size: 20px; }
+  .topbar-right { gap: 7px; }
+}
+@media (min-width:370px) and (max-width:640px) {
+  .topbar .btn-primary { width: auto; padding: 0 10px; font-size: 13px; gap: 4px; }
+  .topbar .btn-primary span { display: inline; }
+}
+@media (max-width:420px) {
+  .topbar-left { gap: 7px; }
+  .mobile-logo { width: 31px; height: 31px; font-size: 17px; }
+  .page-title { font-size: 18px; letter-spacing: 0; }
+}
+@media (max-width:355px) {
+  .mobile-logo { display: none; }
+}
+#backupBanner {
+  margin: 0 auto 16px; padding: 12px 16px; max-width: 1240px; display: flex; gap: 10px; align-items: center;
+  font-size: 13px; border-radius: 12px; color: #314e40; background: #e5f1e8;
+}
+#backupBanner div { flex: 1; }
+@media (max-width:640px) {
+  #backupBanner { flex-wrap: wrap; }
+  #backupBanner div { flex-basis: 100%; }
+}
+.toast-root, .toast { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
 </style>
 </head>
 <body>
@@ -2168,80 +2079,68 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" data-route="dashboard" aria-label="返回总览">
         <span class="brand-seal">拾</span>
-        <span class="brand-copy">
-          <strong>错题拾遗</strong>
-          <small>MISTAKE ARCHIVE</small>
-        </span>
-        <span class="kaoyan-badge">v2.0</span>
+        <span class="brand-copy"><strong>错题拾遗</strong><small>MISTAKE ARCHIVE</small></span>
       </a>
-
       <nav class="nav" aria-label="主导航">
         <button class="nav-item" data-route="dashboard">
-          <svg class="icon"><use href="#i-grid"></use></svg>
-          <span>总览</span>
+          <svg class="icon"><use href="#i-grid"></use></svg>学习总览
         </button>
         <button class="nav-item" data-route="questions">
-          <svg class="icon"><use href="#i-book"></use></svg>
-          <span>错题本</span>
-          <span class="nav-count" id="navQuestionCount">0</span>
+          <svg class="icon"><use href="#i-book"></use></svg>错题本
+          <span class="nav-count" id="navQuestionCount"></span>
         </button>
         <button class="nav-item" data-route="review">
-          <svg class="icon"><use href="#i-repeat"></use></svg>
-          <span>今日复习</span>
-          <span class="nav-dot" id="navDueDot" hidden></span>
+          <svg class="icon"><use href="#i-repeat"></use></svg>今日复习
+          <span class="nav-count" id="navDueDot" hidden></span>
         </button>
         <button class="nav-item" data-syllabus-action="browse">
-          <svg class="icon"><use href="#i-book"></use></svg>
-          <span>知识框架</span>
-          <span class="nav-help-badge">导图</span>
+          <svg class="icon"><use href="#i-tree"></use></svg>知识框架
         </button>
         <button class="nav-item" data-route="stats">
-          <svg class="icon"><use href="#i-chart"></use></svg>
-          <span>统计分析</span>
+          <svg class="icon"><use href="#i-chart"></use></svg>统计分析
         </button>
-        <a class="nav-item nav-help" href="./使用说明.html" target="_blank" rel="noopener">
-          <svg class="icon"><use href="#i-book"></use></svg>
-          <span>使用说明</span>
-          <span class="nav-help-badge">3 分钟</span>
+        <button class="nav-item" data-chat-action="open">
+          <svg class="icon"><use href="#i-spark"></use></svg>AI 学习助手
+        </button>
+        <div class="nav-divider"></div>
+        <a class="nav-item" href="./使用说明.html" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-help"></use></svg>使用说明
         </a>
         <button class="nav-item" data-route="settings">
-          <svg class="icon"><use href="#i-settings"></use></svg>
-          <span>设置</span>
+          <svg class="icon"><use href="#i-settings"></use></svg>设置与备份
         </button>
       </nav>
-
       <div class="sidebar-foot">
-        <div class="sidebar-quote">
-          <span class="quote-mark">“</span>
-          <p>错题不是失败，<br>是下一次得分的地图。</p>
-        </div>
-        <div class="sidebar-meta">
-          <span class="pulse-dot"></span>
-          <span>本地保存 · 离线可用</span>
-        </div>
+        <p>温故而知新，<br>可以为师矣。</p>
+        <div class="sidebar-meta"><span class="pulse-dot"></span><span>本地保存 · 离线可用</span></div>
       </div>
     </aside>
-
     <main class="main">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn mobile-menu" id="mobileMenuBtn" aria-label="打开导航">
-            <svg class="icon"><use href="#i-grid"></use></svg>
-          </button>
-          <div>
-            <div class="eyebrow" id="pageEyebrow">OVERVIEW</div>
-            <h1 class="page-title" id="pageTitle">总览</h1>
-          </div>
+          <a class="brand-seal mobile-logo" href="#" data-route="dashboard" aria-label="返回总览">拾</a>
+          <h1 class="page-title" id="pageTitle">学习总览</h1>
         </div>
         <div class="topbar-right">
-          <div class="today-chip">
-            <svg class="icon"><use href="#i-calendar"></use></svg>
-            <span id="todayLabel"></span>
-          </div>
+          <form id="quickSearch" role="search">
+            <button type="submit" aria-label="搜索错题"><svg class="icon"><use href="#i-search"></use></svg></button>
+            <input type="search" id="quickQuery" placeholder="搜索错题、知识点…" aria-label="搜索错题、知识点" autocomplete="off">
+            <kbd>/</kbd>
+          </form>
           <button class="btn btn-primary" data-action="add" aria-label="新增错题">
-            <svg class="icon"><use href="#i-plus"></use></svg>
-            <span>新增错题</span>
+            <svg class="icon"><use href="#i-plus"></use></svg><span>新增错题</span>
           </button>
+          <details class="more-tools">
+            <summary aria-label="更多工具" title="更多工具"><svg class="icon"><use href="#i-more"></use></svg></summary>
+            <div>
+              <button class="mobile-tool" data-chat-action="open"><svg class="icon"><use href="#i-spark"></use></svg>AI 学习助手</button>
+              <button class="mobile-tool" data-syllabus-action="browse"><svg class="icon"><use href="#i-tree"></use></svg>知识框架</button>
+              <button data-display-action="landscape"><svg class="icon"><use href="#i-repeat"></use></svg><span>横屏模式</span></button>
+              <button data-display-action="desktop-fullscreen"><svg class="icon"><use href="#i-eye"></use></svg>切换全屏</button>
+              <button data-display-action="install"><svg class="icon"><use href="#i-download"></use></svg>安装到桌面</button>
+              <a class="mobile-tool" href="./使用说明.html" target="_blank" rel="noopener"><svg class="icon"><use href="#i-help"></use></svg>使用说明</a>
+            </div>
+          </details>
         </div>
       </header>
 
@@ -2255,6 +2154,12 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.3"/><path d="M12 8v4m-7 4v-4h14v4"/><rect x="2" y="16" width="6" height="5" rx="1.3"/><rect x="16" y="16" width="6" height="5" rx="1.3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.6c-1 .5-1.2 1-1.2 1.9m0 3.2v.1"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m8 12 2.8 2.8L16.6 9"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M11 2c1 5-6.5 7.5-6.5 12.3A7.5 7.5 0 0 0 19.5 14c0-2.8-1.2-5-3-7 0 2.5-1.5 3.3-1.5 3.3C15.5 6.8 13.7 4 11 2Z"/><path d="M9 20c-1-2.5 1.5-4.5 3-6.5.7 2 4.5 3.5 3 6.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 17 7-7 4 4 8-8m-6 0h6v6"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 11h6"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
@@ -2590,7 +2495,7 @@ const state = {
   review: null
 };
 const ROUTES = {
-  dashboard: ['OVERVIEW', '总览'],
+  dashboard: ['OVERVIEW', '学习总览'],
   questions: ['LIBRARY', '错题本'],
   review: ['REVIEW', '今日复习'],
   stats: ['INSIGHTS', '统计分析'],
@@ -2603,8 +2508,8 @@ function dueQuestions() {
   return state.questions.filter((q) => q.status !== 'mastered' && q.nextReview <= t)
     .sort((a, b) => a.nextReview.localeCompare(b.nextReview) || b.difficulty - a.difficulty);
 }
-function statusCounts() {
-  return state.questions.reduce((a, q) => { a[q.status] = (a[q.status] || 0) + 1; return a; }, { new: 0, review: 0, mastered: 0 });
+function statusCounts(questions = state.questions) {
+  return questions.reduce((a, q) => { a[q.status] = (a[q.status] || 0) + 1; return a; }, { new: 0, review: 0, mastered: 0 });
 }
 function subjectCounts() {
   const m = new Map();
@@ -2662,68 +2567,21 @@ function qCard(q) {
 function emptyState(title, copy, action = 'add', label = '新增第一道错题') {
   return `<div class="empty"><div class="empty-icon">${icon('book', 'icon-lg')}</div><h3>${esc(title)}</h3><p>${esc(copy)}</p><button class="btn btn-primary" data-action="${action}">${icon('plus')}<span>${esc(label)}</span></button></div>`;
 }
-function dueItem(q, i) {
-  return `<div class="due-item" data-action="detail" data-id="${esc(q.id)}" role="button" tabindex="0">
-    <span class="due-index">${String(i + 1).padStart(2, '0')}</span>
-    <div class="due-main"><div class="due-title">${esc(titleOf(q))}</div><div class="due-meta"><span>${esc(q.subject)}</span><span class="dot"></span><span>${esc(q.reason)}</span><span class="dot"></span><span>${esc(fmtDue(q.nextReview, q.status))}</span></div></div>
-    ${icon('arrow', 'icon-sm')}
-  </div>`;
-}
-
-/* ---------------- dashboard ---------------- */
-function renderDashboard() {
-  const due = dueQuestions();
-  const c = statusCounts();
-  const subjects = subjectCounts().slice(0, 5);
-  const max = Math.max(1, ...subjects.map((x) => x[1]));
-  const recent = state.questions.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
-  const dueSubjects = [...new Set(due.map((q) => q.subject))].slice(0, 3);
-  const total = state.questions.length;
-  return `<section class="hero">
-    <div class="hero-main">
-      <div class="hero-kicker">A NOTEBOOK FOR YOUR NEXT TRY</div>
-      <h2 class="hero-title">把每一道错题，<br>变成下一次的 <em>得分点</em>。</h2>
-      <p class="hero-copy">不只抄题，更要归因。按学科、错因和掌握度整理，配合间隔复习，把错过变成会了。</p>
-      <div class="hero-actions"><button class="btn btn-primary" data-action="add">${icon('plus')}录入一道错题</button><button class="btn btn-ghost" data-route="review">${icon('repeat')}开始今日复习</button></div>
-    </div>
-    <aside class="review-teaser">
-      <div class="teaser-top"><span class="teaser-label">TODAY'S REVIEW</span><span class="teaser-badge">${due.length ? '待复习' : '已清空'}</span></div>
-      <div class="teaser-number">${due.length}<span>道</span></div>
-      <p class="teaser-copy">${due.length ? `今天有 ${due.length} 道题等你回看，预计 ${Math.max(3, Math.ceil(due.length * 1.4))} 分钟。` : '今天的复习任务已经完成。可以随机抽一道，保持手感。'}</p>
-      <div class="teaser-list">${dueSubjects.map((s) => `<span class="mini-subject">${esc(s)}</span>`).join('') || '<span class="mini-subject">无待复习</span>'}</div>
-      <div class="teaser-foot"><button class="btn btn-dark" data-action="start-review" data-mode="${due.length ? 'due' : 'random'}">${icon(due.length ? 'play' : 'refresh')}${due.length ? '开始复习' : '随机抽一道'}</button><button class="icon-btn" data-route="review" aria-label="复习页">${icon('arrow')}</button></div>
-    </aside>
-  </section>
-  <section class="stat-grid">
-    <div class="stat-card"><div class="stat-label">${icon('layers', 'icon-sm')}错题总量</div><div class="stat-value">${total}<small>道</small></div><div class="stat-foot">覆盖 <strong>${subjects.length}</strong> 个学科</div></div>
-    <div class="stat-card"><div class="stat-label">${icon('target', 'icon-sm')}掌握率</div><div class="stat-value">${masteryRate()}<small>%</small></div><div class="stat-foot"><strong>${c.mastered}</strong> 道已掌握</div></div>
-    <div class="stat-card"><div class="stat-label">${icon('repeat', 'icon-sm')}今日待复习</div><div class="stat-value">${due.length}<small>道</small></div><div class="stat-foot">今天已复习 <strong>${todayReviewed()}</strong> 次</div></div>
-    <div class="stat-card"><div class="stat-label">${icon('spark', 'icon-sm')}复习中</div><div class="stat-value">${c.review}<small>道</small></div><div class="stat-foot">未掌握 <strong>${c.new}</strong> 道</div></div>
-  </section>
-  <section class="dash-grid">
-    <div class="card card-pad">
-      <div class="card-head"><div><h2 class="card-title">今天先看这几道</h2><p class="card-sub">按逾期时间和难度排序。</p></div><button class="btn btn-ghost btn-sm" data-route="review">全部 ${due.length} 道 ${icon('arrow', 'icon-sm')}</button></div>
-      <div class="due-list">${due.slice(0, 4).map(dueItem).join('') || '<div class="empty-mini">今天没有待复习的错题，去错题本里翻翻吧。</div>'}</div>
-    </div>
-    <div class="card card-pad">
-      <div class="card-head"><div><h2 class="card-title">学科分布</h2><p class="card-sub">错题集中在哪里，复习就从哪里开始。</p></div><span class="mono muted" style="font-size:9px">${total} TOTAL</span></div>
-      <div class="subject-bars">${subjects.length ? subjects.map(([n, v]) => `<div class="subject-row"><span class="subject-name">${esc(n)}</span><span class="subject-track"><span class="subject-fill" style="width:${Math.round(v / max * 100)}%"></span></span><span class="subject-num">${v}</span></div>`).join('') : '<div class="empty-mini">还没有数据。</div>'}</div>
-      <div class="divider"></div><div class="row" style="justify-content:space-between"><span class="muted" style="font-size:10px">最近 7 天复习 ${state.logs.filter((l) => l.date >= addDays(today(), -6)).length} 次</span><button class="btn btn-ghost btn-sm" data-route="stats">看统计 ${icon('arrow', 'icon-sm')}</button></div>
-    </div>
-  </section>
-  <section><div class="recent-head"><div><h2 class="card-title">最近收录</h2><p class="card-sub">新错题先归因，再安排复习。</p></div><button class="btn btn-ghost btn-sm" data-route="questions">打开错题本 ${icon('arrow', 'icon-sm')}</button></div>
-  ${recent.length ? `<div class="q-grid">${recent.map(qCard).join('')}</div>` : emptyState('错题本还是空的', '把第一道错题录进来，给它一个学科、一个错因，和一次重新出发的机会。')}</section>`;
-}
-
 /* ---------------- questions ---------------- */
-function filtered() {
+function matchingQuestions() {
   const f = state.filters;
   let list = state.questions.slice();
+  if (f.weak) list = list.filter(q => q.status !== 'mastered' && (q.topic || q.chapter) === f.weak);
   if (f.search.trim()) {
     const n = f.search.trim().toLowerCase();
-    list = list.filter((q) => [q.question, q.topic, q.chapter, q.item, q.source, q.answer, q.analysis, q.myAnswer, q.tags.join(' ')].join(' ').toLowerCase().includes(n));
+    list = list.filter((q) => [q.question, q.subject, q.topic, q.chapter, q.item, q.source, q.reason, q.type, q.answer, q.analysis, q.myAnswer, q.tags.join(' ')].join(' ').toLowerCase().includes(n));
   }
   if (f.subject !== 'all') list = list.filter((q) => q.subject === f.subject);
+  return list;
+}
+function filtered() {
+  const f = state.filters;
+  let list = matchingQuestions();
   if (f.status === 'starred') list = list.filter((q) => q.starred);
   else if (f.status !== 'all') list = list.filter((q) => q.status === f.status);
   const sorters = {
@@ -2737,24 +2595,32 @@ function filtered() {
 }
 function resultsHTML() {
   const list = filtered();
+  const sortLabel = { updated: '最近更新', due: '复习日期', difficulty: '难度', created: '添加时间', subject: '科目' };
+  if (!state.questions.length) return `<div id="questionResults">${emptyState('还没有错题', '拍照或输入题干，保存你的第一道错题。')}</div>`;
   if (!list.length) return `<div id="questionResults">${emptyState('没有找到匹配的错题', '换个关键词，或清空筛选条件再试一次。', 'reset-filters', '清空筛选')}</div>`;
-  return `<div id="questionResults"><div class="results-meta"><span>共 <strong>${list.length}</strong> 道错题</span><span>${state.filters.search ? `搜索“${esc(state.filters.search)}”` : '按最近更新排序'}</span></div><div class="q-grid">${list.map(qCard).join('')}</div></div>`;
+  return `<div id="questionResults"><div class="results-meta"><span>共 <strong>${list.length}</strong> 道错题</span><span>${state.filters.search ? `搜索“${esc(state.filters.search)}”` : `按${sortLabel[state.filters.sort]}排序`}</span></div><div class="q-grid">${list.map(qCard).join('')}</div></div>`;
+}
+function statusTabs() {
+  const questions = matchingQuestions();
+  const c = statusCounts(questions);
+  const total = questions.length;
+  const tabs = [['all', '全部', total], ['new', '未掌握', c.new], ['review', '复习中', c.review], ['mastered', '已掌握', c.mastered], ['starred', '重点', questions.filter((q) => q.starred).length]];
+  return `<div class="filter-chips">${tabs.map(([k, l, n]) => `<button class="chip ${state.filters.status === k ? 'active' : ''}" data-action="filter-status" data-status="${k}">${l}<span class="count">${n}</span></button>`).join('')}</div>`;
 }
 function renderQuestions() {
-  const c = statusCounts();
-  const total = state.questions.length;
-  const tabs = [['all', '全部', total], ['new', '未掌握', c.new], ['review', '复习中', c.review], ['mastered', '已掌握', c.mastered], ['starred', '重点', state.questions.filter((q) => q.starred).length]];
-  return `<div class="page-head"><div><h2>所有错题，按你的方式归档</h2><p>搜索题干、解析或标签；按学科和掌握度筛选，找到最该复习的那一道。</p></div><button class="btn btn-ghost btn-sm" data-action="print" data-scope="filtered">${icon('print', 'icon-sm')}打印当前列表</button></div>
-  <div class="toolbar">
-    <div class="search-box">${icon('search')}<input id="searchInput" type="search" value="${esc(state.filters.search)}" placeholder="搜索题干、解析、标签…" autocomplete="off"></div>
-    <select class="select" id="subjectFilter"><option value="all">全部学科</option>${SUBJECTS.map((s) => `<option value="${esc(s)}" ${state.filters.subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
-    <select class="select" id="sortFilter"><option value="updated" ${state.filters.sort === 'updated' ? 'selected' : ''}>最近更新</option><option value="due" ${state.filters.sort === 'due' ? 'selected' : ''}>最近要复习</option><option value="difficulty" ${state.filters.sort === 'difficulty' ? 'selected' : ''}>难度从高到低</option><option value="created" ${state.filters.sort === 'created' ? 'selected' : ''}>最近添加</option><option value="subject" ${state.filters.sort === 'subject' ? 'selected' : ''}>按学科</option></select>
-    <div class="toolbar-divider"></div><button class="btn btn-primary" data-action="add">${icon('plus')}新增</button>
+  return `<div class="toolbar">
+    <div class="search-box">${icon('search')}<input id="searchInput" aria-label="搜索错题" type="search" value="${esc(state.filters.search)}" placeholder="搜索题干、知识点、标签…" autocomplete="off"></div>
+    <select class="select" id="subjectFilter" aria-label="筛选科目"><option value="all">全部科目</option>${SUBJECTS.map((s) => `<option value="${esc(s)}" ${state.filters.subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+    <select class="select" id="sortFilter" aria-label="排序方式"><option value="updated" ${state.filters.sort === 'updated' ? 'selected' : ''}>最近更新</option><option value="due" ${state.filters.sort === 'due' ? 'selected' : ''}>最近要复习</option><option value="difficulty" ${state.filters.sort === 'difficulty' ? 'selected' : ''}>难度从高到低</option><option value="created" ${state.filters.sort === 'created' ? 'selected' : ''}>最近添加</option><option value="subject" ${state.filters.sort === 'subject' ? 'selected' : ''}>按学科</option></select>
+    <button class="btn btn-ghost" data-action="print" data-scope="filtered" aria-label="打印当前列表" title="打印当前列表">${icon('print')}<span>打印</span></button>
   </div>
-  <div class="filter-chips">${tabs.map(([k, l, n]) => `<button class="chip ${state.filters.status === k ? 'active' : ''}" data-action="filter-status" data-status="${k}">${l}<span class="count">${n}</span></button>`).join('')}</div>
+  ${state.filters.weak ? `<button class="chip active weak-chip" data-weak="">薄弱知识点 · ${esc(state.filters.weak)} ${icon('x','icon-sm')}</button>` : ''}
+  ${statusTabs()}
   ${resultsHTML()}`;
 }
 function updateResults() {
+  const tabs = $('.filter-chips');
+  if (tabs) tabs.outerHTML = statusTabs();
   const el = $('#questionResults');
   if (el) el.outerHTML = resultsHTML();
 }
@@ -2805,7 +2671,7 @@ function renderStats() {
     <div class="stat-card"><div class="stat-label">${icon('repeat', 'icon-sm')}平均复习次数</div><div class="stat-value">${avg}<small>次</small></div><div class="stat-foot">每道题平均回看次数</div></div>
     <div class="stat-card"><div class="stat-label">${icon('alert', 'icon-sm')}最高频错因</div><div class="stat-value" style="font-size:21px;line-height:1.35">${esc(reasons[0]?.[0] || '暂无')}</div><div class="stat-foot">${reasons[0]?.[1] || 0} 道题 · 优先补这个漏洞</div></div>
   </div>
-  <div class="chart-grid"><div class="card card-pad"><div class="card-head"><div><h2 class="card-title">掌握结构</h2><p class="card-sub">未掌握、复习中、已掌握的比例。</p></div></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(var(--accent) 0 ${c.new / Math.max(1, total) * 100}%, var(--gold) ${c.new / Math.max(1, total) * 100}% ${(c.new + c.review) / Math.max(1, total) * 100}%, var(--teal) ${(c.new + c.review) / Math.max(1, total) * 100}% 100%)"><div class="donut-center"><strong>${rate}%</strong><span>掌握率</span></div></div><div class="legend"><div class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>未掌握<strong>${c.new}</strong></div><div class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>复习中<strong>${c.review}</strong></div><div class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>已掌握<strong>${c.mastered}</strong></div><div class="legend-item" style="border-top:1px dashed var(--line);padding-top:10px"><span>总计</span><strong>${total}</strong></div></div></div></div>
+  <div class="chart-grid"><div class="card card-pad"><div class="card-head"><div><h2 class="card-title">掌握结构</h2><p class="card-sub">未掌握、复习中、已掌握的比例。</p></div></div><div class="donut-wrap"><div class="donut" ${total ? '' : 'hidden'} style="background:conic-gradient(#bd6132 0 ${c.new / Math.max(1, total) * 100}%, var(--teal) ${c.new / Math.max(1, total) * 100}% ${(c.new + c.review) / Math.max(1, total) * 100}%, var(--blue) ${(c.new + c.review) / Math.max(1, total) * 100}% 100%)"><div class="donut-center"><strong>${rate}%</strong><span>掌握率</span></div></div><div class="legend"><div class="legend-item"><span class="legend-dot" style="background:#bd6132"></span>未掌握<strong>${c.new}</strong></div><div class="legend-item"><span class="legend-dot" style="background:var(--teal)"></span>复习中<strong>${c.review}</strong></div><div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>已掌握<strong>${c.mastered}</strong></div><div class="legend-item" style="border-top:1px dashed var(--line);padding-top:10px"><span>总计</span><strong>${total}</strong></div></div></div></div>
   <div class="card card-pad"><div class="card-head"><div><h2 class="card-title">学科分布</h2><p class="card-sub">错题最多的学科，值得先安排时间。</p></div></div><div class="subject-bars">${subjects.length ? subjects.map(([n, v]) => `<div class="subject-row"><span class="subject-name">${esc(n)}</span><span class="subject-track"><span class="subject-fill" style="width:${Math.round(v / maxS * 100)}%"></span></span><span class="subject-num">${v}</span></div>`).join('') : '<div class="empty-mini">还没有数据。</div>'}</div></div></div>
   <div class="chart-grid"><div class="card card-pad"><div class="card-head"><div><h2 class="card-title">错因排行</h2><p class="card-sub">比“粗心”更具体，才能真的改。</p></div></div><div class="reason-list">${reasons.length ? reasons.map(([n, v]) => `<div class="reason-row"><span class="reason-name">${esc(n)}</span><span class="reason-track"><span class="reason-fill" style="width:${Math.round(v / maxR * 100)}%"></span></span><span class="reason-num">${v}</span></div>`).join('') : '<div class="empty-mini">还没有数据。</div>'}</div></div>
   <div class="card card-pad"><div class="card-head"><div><h2 class="card-title">最近 7 天复习</h2><p class="card-sub">保持节奏，比一次刷很多更重要。</p></div><span class="mono muted" style="font-size:9px">${days.reduce((s, d) => s + d.count, 0)} TIMES</span></div><div class="activity">${days.map((d) => `<div class="day-bar" title="${d.iso} · ${d.count} 次"><strong>${d.count}</strong><div class="bar-wrap"><div class="bar" style="height:${Math.max(3, Math.round(d.count / maxA * 100))}%"></div></div><span>${d.label}</span></div>`).join('')}</div></div></div>
@@ -2830,13 +2696,15 @@ function updateNav() {
   const n = state.questions.length;
   const d = dueQuestions().length;
   if ($('#navQuestionCount')) $('#navQuestionCount').textContent = n;
-  if ($('#navDueDot')) $('#navDueDot').hidden = d === 0;
+  $('#navDueDot').hidden = d === 0;
+  $('#navDueDot').textContent = d;
+  $('#quickSearch').hidden = state.route === 'questions';
+  if (!n) $('#backupBanner')?.remove();
   $$('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.route === state.route));
 }
 function render() {
   const meta = ROUTES[state.route] || ROUTES.dashboard;
   document.title = `${meta[1]} · 错题拾遗`;
-  if ($('#pageEyebrow')) $('#pageEyebrow').textContent = meta[0];
   if ($('#pageTitle')) $('#pageTitle').textContent = meta[1];
   let html = '';
   if (state.route === 'questions') html = renderQuestions();
@@ -2855,7 +2723,10 @@ function navigate(route) {
 }
 function bindView() {
   const s = $('#searchInput');
-  if (s) s.addEventListener('input', debounce((e) => { state.filters.search = e.target.value; updateResults(); }, 110));
+  if (s) {
+    const refresh = debounce(() => { if (s.isConnected) updateResults(); }, 110);
+    s.addEventListener('input', () => { state.filters.search = s.value; refresh(); });
+  }
   const sub = $('#subjectFilter');
   if (sub) sub.addEventListener('change', (e) => { state.filters.subject = e.target.value; render(); });
   const sort = $('#sortFilter');
@@ -2867,7 +2738,8 @@ function openModal(html, small = false) {
   $('#modalRoot').innerHTML = `<div class="modal-backdrop" data-modal-backdrop><div class="modal ${small ? 'modal-sm' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
   document.body.classList.add('modal-open');
 }
-function closeModal() {
+function closeModal({ saved = false } = {}) {
+  if (!saved && $('#questionForm')) entrySaveDraft();
   $('#modalRoot').innerHTML = '';
   document.body.classList.remove('modal-open');
   state.formImages = [];
@@ -2905,7 +2777,7 @@ function openForm(id = null) {
     </div>
   </div></div><div class="modal-foot"><span class="muted" style="font-size:9.5px">带 <span class="text-accent">*</span> 为必填</span><div class="foot-right"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">${icon('check')}保存错题</button></div></div></form>`, false);
   renderFormImages();
-  bindForm(q);
+  bindForm(old);
 }
 function renderFormImages() {
   const list = $('#formImageList');
@@ -2914,10 +2786,17 @@ function renderFormImages() {
   const strong = $('#imageDropzone strong');
   if (strong) strong.textContent = state.formImages.length ? '继续添加图片' : '拖拽图片到这里，或点击选择';
 }
-function bindForm(q) {
+function bindForm(old) {
   const form = $('#questionForm');
   if (!form) return;
-  form.addEventListener('submit', (e) => { e.preventDefault(); saveForm(q); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submit = form.querySelector('[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try { await saveForm(old); }
+    finally { submit.disabled = false; }
+  });
   const input = $('#formImageInput');
   const drop = $('#imageDropzone');
   if (drop && input) {
@@ -3007,7 +2886,12 @@ async function saveForm(old) {
     await Store.put(q);
     const i = state.questions.findIndex((x) => x.id === q.id);
     if (i >= 0) state.questions[i] = q; else state.questions.unshift(q);
-    closeModal(); render(); toast(isNew ? '错题已收录' : '修改已保存');
+    // 异步保存期间用户可能已关闭弹窗，或正在录入下一道题。
+    if (form === $('#questionForm')) {
+      if (isNew) entryClearDraft();
+      closeModal({ saved: true });
+    }
+    render(); toast(isNew ? '错题已收录' : '修改已保存');
   } catch (e) {
     console.error(e);
     error.textContent = '保存失败：浏览器存储可能已满，请先导出备份。';
@@ -3056,7 +2940,7 @@ function renderReview() {
   const q = currentReview();
   if (!q || r.index >= r.total) {
     const total = r.results.again + r.results.hard + r.results.good + r.results.easy;
-    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>记忆需要间隔，明天再来一次会更牢。</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-action="close-review">返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="due">${icon('repeat')}再复习一轮</button></div></div></div>`;
+    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>记忆需要间隔，明天再来一次会更牢。</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-action="close-review" data-home>返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="${dueQuestions().length ? 'due' : 'random'}">${icon('repeat')}${dueQuestions().length ? '继续复习' : '随机复习一道'}</button></div></div></div>`;
     document.body.classList.add('modal-open');
     return;
   }
@@ -3077,20 +2961,30 @@ function schedule(q, rating) {
   return { interval, correctStreak: streak, status, nextReview: addDays(today(), interval), lastReviewed: new Date().toISOString() };
 }
 async function rate(rating) {
-  if (!state.review || !state.review.revealed) return;
+  const session = state.review;
   const q = currentReview();
-  if (!q) return;
+  if (!q || !session.revealed || session.saving) return;
+  session.saving = true;
   const updated = normalize({ ...q, ...schedule(q, rating), reviewCount: (q.reviewCount || 0) + 1, updatedAt: new Date().toISOString() });
+  try {
+    await Store.put(updated);
+  } catch (e) {
+    console.error(e);
+    toast('记录保存失败，请重试', 'error');
+    return;
+  } finally {
+    session.saving = false;
+  }
   const i = state.questions.findIndex((x) => x.id === q.id);
   if (i >= 0) state.questions[i] = updated;
-  state.review.results[rating]++;
+  session.results[rating]++;
   state.logs.push({ id: uid('log'), qid: q.id, date: today(), rating, at: new Date().toISOString() });
   saveLogs();
-  try { await Store.put(updated); } catch (e) { console.error(e); toast('记录保存失败', 'error'); }
-  state.review.index++;
-  state.review.revealed = false;
-  renderReview();
+  session.index++;
+  session.revealed = false;
+  if (state.review === session) renderReview();
   updateNav();
+  return updated;
 }
 function closeReview() {
   state.review = null;
@@ -3215,7 +3109,7 @@ function action(el, e) {
     delete: () => del(id),
     star: () => star(id),
     'close-modal': () => closeModal(),
-    'close-review': () => closeReview(),
+    'close-review': () => { if (el.hasAttribute('data-home')) { state.route = 'dashboard'; window.scrollTo(0, 0); } closeReview(); },
     reveal: () => { if (state.review) { state.review.revealed = true; renderReview(); } },
     rate: () => rate(el.dataset.rating),
     'start-review': () => startReview(el.dataset.mode || 'due', el.dataset.id || null),
@@ -3260,18 +3154,19 @@ function bindGlobal() {
       return;
     }
     if (state.review) {
+      if (typing || e.repeat || e.isComposing || state.review.index >= state.review.total) return;
       if (e.code === 'Space' && !state.review.revealed) { e.preventDefault(); state.review.revealed = true; renderReview(); return; }
       if (state.review.revealed && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); rate({ 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' }[e.key]); }
       return;
     }
-    if (typing) return;
+    if (typing || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || $('#modalRoot').children.length || $('#aiChatOverlay')) return;
     if (e.key.toLowerCase() === 'n') { e.preventDefault(); openForm(); }
-    if (e.key === '/' && state.route === 'questions') { e.preventDefault(); $('#searchInput')?.focus(); }
+    if (e.key === '/') { e.preventDefault(); focusSearch(); }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const el = e.target.closest('[data-action="detail"]');
-    if (!el) return;
+    if (!el || e.target.closest('button,a')) return;
     e.preventDefault(); openDetail(el.dataset.id);
   });
   const imp = $('#importFile');
@@ -3286,8 +3181,6 @@ function showFatal(err) {
   $('#view').innerHTML = `<div class="empty"><div class="empty-icon">${icon('alert', 'icon-lg')}</div><h3>启动时遇到了一点问题</h3><p>${esc(err?.message || err)}</p><button class="btn btn-ghost" onclick="location.reload()">重新打开</button></div>`;
 }
 async function init() {
-  const now = new Date();
-  if ($('#todayLabel')) $('#todayLabel').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${weekday(now)}`;
   $('#view').innerHTML = '<div class="loading-skeleton">正在打开错题本…</div>';
   window.__CUOTI_READY__ = false;
   try {
@@ -3305,6 +3198,7 @@ async function init() {
     if (params.get('route') && ROUTES[params.get('route')]) state.route = params.get('route');
     render();
     window.__CUOTI_READY__ = true;
+    showBackupBanner();
     if (params.get('open') === 'add') openForm();
     if (params.get('open') === 'detail') openDetail(params.get('id') || state.questions[0]?.id);
     if (params.get('open') === 'review') startReview('due');
@@ -3497,67 +3391,6 @@ function kaoyanSeedQuestions() {
 seedQuestions = kaoyanSeedQuestions;
 
 /* ---------- 倒计时 ---------- */
-function kyTargetText() {
-  const school = kyProfile.school.trim();
-  const major = kyProfile.major.trim();
-  if (school && major) return `${school} · ${major}`;
-  if (school) return school;
-  if (major) return major;
-  return '目标院校 / 专业待填写';
-}
-function kyDays() {
-  return diffDays(today(), kyProfile.examDate);
-}
-function kaoyanBanner() {
-  const days = kyDays();
-  const due = dueQuestions().length;
-  const total = state.questions.length;
-  const mastered = state.questions.filter((q) => q.status === 'mastered').length;
-  const label = days < 0 ? '初试已结束' : '考研初试倒计时';
-  const count = days < 0 ? '—' : String(days);
-  const unit = days < 0 ? '' : '天';
-  const advice = days < 0
-    ? '初试已经结束。把复试专业课和英语口语的错题单独归档，继续用起来。'
-    : due > 0
-      ? `今天有 ${due} 道到期错题。先清掉它们，再开新题；别用“再看一遍”代替“讲一遍”。`
-      : '今天没有到期错题。建议做一套真题或模拟卷，把新错题按“科目 + 模块 + 错因”归档。';
-  return `<section class="kaoyan-banner">
-    <div class="ky-main">
-      <div>
-        <div class="ky-label">${label}</div>
-        <div class="ky-count"><strong>${count}</strong><span>${unit}</span></div>
-      </div>
-      <div class="ky-copy">
-        <strong>${esc(kyTargetText())}</strong>
-        <p>${esc(fmtDate(kyProfile.examDate, true))} · 已掌握 ${mastered}/${total} 道</p>
-      </div>
-    </div>
-    <div class="ky-side">
-      <div class="ky-side-label">TODAY'S ADVICE</div>
-      <p>${esc(advice)}</p>
-      <button class="btn btn-ghost btn-sm" data-route="${due ? 'review' : 'questions'}">${due ? '去复习' : '去整理'} ${icon('arrow', 'icon-sm')}</button>
-    </div>
-  </section>`;
-}
-
-/* ---------- 首页包装 ---------- */
-const kyBaseDashboard = renderDashboard;
-renderDashboard = function () {
-  let html = kyBaseDashboard();
-  html = html.replace(
-    '不只抄题，更要归因。按学科、错因和掌握度整理，配合间隔复习，把错过变成会了。',
-    '按科目、模块和错因归档，配合间隔复习，把每一道错题变成考场上的分数。'
-  );
-  html = html.replace('学科分布', '科目分布').replace('个学科', '个科目');
-  return html.replace('<section class="hero">', kaoyanBanner() + '<section class="hero">');
-};
-
-const kyBaseQuestions = renderQuestions;
-renderQuestions = function () {
-  return kyBaseQuestions()
-    .replace('全部学科', '全部科目')
-    .replace('按学科和掌握度', '按科目和掌握度');
-};
 const kyBaseReview = renderReviewPage;
 renderReviewPage = function () {
   return kyBaseReview().replace('今天的学科', '今天的科目');
@@ -4310,6 +4143,8 @@ document.addEventListener('click', (event) => {
   const topic = event.target.closest('[data-syllabus-topic]');
   if (topic) {
     event.preventDefault();
+    state.filters.weak = '';
+    state.filters.status = 'all';
     state.filters.subject = topic.dataset.syllabusSubject || 'all';
     state.filters.search = topic.dataset.syllabusTopic || '';
     closeModal();
@@ -5254,14 +5089,23 @@ renderSettings = function () {
 
 function showBackupBanner() {
   if ($('#backupBanner') || !state.questions.length) return;
+  // 仅有初始示例时无需催促备份，手动备份仍然随时可用。
+  const examples = new Map(seedQuestions().map(q => [q.id, q]));
+  if (state.questions.every(q => {
+    const sample = examples.get(q.id);
+    return sample && Object.keys(sample).every(key =>
+      ['createdAt', 'updatedAt', 'nextReview'].includes(key) || JSON.stringify(q[key]) === JSON.stringify(sample[key])
+    );
+  })) return;
   const days = backupDays();
   if (days !== null && days <= 7) return;
   if (safeGet(BACKUP_SNOOZE_KEY) === today()) return;
   const div = document.createElement('div');
   div.id = 'backupBanner';
-  div.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:85;max-width:min(92vw,560px);background:#172522;color:#f4efe7;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 16px;box-shadow:0 16px 40px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.5';
-  div.innerHTML = `<div style="flex:1"><strong>该备份了</strong><br><span style="opacity:.78">${days === null ? '还没有导出过备份。' : `上次备份是 ${days} 天前。`}清理浏览器数据会丢失错题。</span></div><button class="btn btn-primary btn-sm" data-backup-action="now">立即备份</button><button class="btn btn-ghost btn-sm" data-backup-action="later" style="color:#f4efe7;border-color:rgba(255,255,255,.25)">稍后</button>`;
-  document.body.appendChild(div);
+  div.innerHTML = `<div><strong>该备份了</strong>　${days === null ? '还没有导出过备份。' : `上次备份是 ${days} 天前。`}清理浏览器数据会丢失错题。</div>
+    <button class="btn btn-primary btn-sm" data-backup-action="now">立即备份</button>
+    <button class="btn btn-ghost btn-sm" data-backup-action="later">稍后</button>`;
+  $('#view').before(div);
 }
 
 document.addEventListener('click', (event) => {
@@ -5284,7 +5128,6 @@ document.addEventListener('click', (event) => {
 async function initBackup() {
   await latestSnapshot();
   await loadAutoHandle();
-  setTimeout(showBackupBanner, 1600);
   setTimeout(() => saveSnapshot(false), 4000);
   snapshotTimer = setInterval(() => {
     saveSnapshot(false);
@@ -5408,10 +5251,8 @@ function injectOCRButton() {
   const drop = $('#imageDropzone');
   if (!drop || $('#ocrImageBtn')) return;
   drop.insertAdjacentHTML('afterend', `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <button type="button" class="btn btn-ghost btn-sm" data-camera-action="live">${icon('image', 'icon-sm')}打开相机拍照</button>
-    <button type="button" class="btn btn-primary btn-sm" data-camera-action="gallery">${icon('image', 'icon-sm')}从相册选</button>
     <button type="button" class="btn btn-ghost btn-sm" id="ocrImageBtn" data-vision-action="ocr">${icon('image', 'icon-sm')}识别图片文字</button>
-    <span class="hint">相机需要 HTTPS 和权限；相册不需要</span>
+    <span class="hint">可从图片中提取题干</span>
     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="galleryInput" accept="image/*" multiple hidden>
   </div>`);
@@ -5896,6 +5737,7 @@ async function autoTagForm(manual = false) {
   autotagBusy = true;
   try {
     const r = await classifyQuestion(q.value);
+    if (!q.isConnected) return;
     fillClassification(r);
     toast(manual ? '已填入 AI 识别的知识点' : '已自动识别知识点');
   } catch (e) {
@@ -5907,8 +5749,11 @@ async function autoTagForm(manual = false) {
 
 const baseSaveFormAuto = saveForm;
 saveForm = async function (old) {
+  const form = $('#questionForm');
+  if (!form) return;
+  if (!old) entrySaveDraft();
   if (autoTagShould(old)) await autoTagForm(false);
-  return baseSaveFormAuto(old);
+  if (form === $('#questionForm')) return baseSaveFormAuto(old);
 };
 
 function injectAutoTag() {
@@ -5966,123 +5811,149 @@ function planStreak() {
   return n;
 }
 
-function planWeekActive() {
-  const dates = new Set(state.logs.map((l) => l.date).filter(Boolean));
-  let n = 0;
-  for (let i = 0; i < 7; i++) if (dates.has(addDays(today(), -i))) n++;
-  return n;
+/* 总览：保留原有本地题库与复习记录，按题去重计算今日进度。 */
+let trendPeriod = 7;
+
+function recentRow(q) {
+  const subjectColor = String(q.subject).startsWith('数学') ? 'jade' : String(q.subject).startsWith('英语') ? 'blue'
+    : q.subject === '政治' ? 'coral' : 'violet';
+  const date = new Date(q.updatedAt || q.createdAt);
+  const days = diffDays(iso(date), today());
+  const when = days === 0 ? '今天' : days === 1 ? '昨天' : fmtDate(iso(date));
+  const meta = [q.topic || q.chapter, q.item, q.type, when].filter(Boolean).join(' · ');
+  return `<button class="recent-entry" data-action="detail" data-id="${esc(q.id)}">
+    <span class="subject-label ${subjectColor}">${esc(q.subject)}</span>
+    <span class="recent-copy"><strong>${esc(titleOf(q))}</strong><small>${esc(meta)}</small></span>
+    <span class="recent-status ${q.status}">${STATUS[q.status].label}</span>${icon('chevron','icon-sm')}
+  </button>`;
 }
 
-function planCard() {
-  const due = dueQuestions().length;
-  const reviewed = new Set(state.logs.filter((l) => l.date === today()).map((l) => l.qid)).size;
-  const total = due + reviewed;
-  const progress = total ? Math.round(reviewed / total * 100) : 100;
-  const streak = planStreak();
-  const week = planWeekActive();
-  return `<div class="card card-pad" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">今日计划</h2><p class="card-sub">先清待复习，再看新错题；连续天数比一次刷很多更重要。</p></div><span class="q-tag" style="color:var(--gold)">${icon('spark', 'icon-sm')}连续 ${streak} 天</span></div>
-    <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">
-      <div class="stat-card"><div class="stat-label">今日待复习</div><div class="stat-value">${due}<small>道</small></div><div class="stat-foot">按到期和逾期计算</div></div>
-      <div class="stat-card"><div class="stat-label">今日已复习</div><div class="stat-value">${reviewed}<small>道</small></div><div class="stat-foot">今天已经回看过的题</div></div>
-      <div class="stat-card"><div class="stat-label">本周活跃</div><div class="stat-value">${week}<small>/7 天</small></div><div class="stat-foot">有复习记录的天数</div></div>
-    </div>
-    <div class="storage-box" style="margin-top:14px"><div class="storage-top"><span>今日进度</span><strong>${progress}%</strong></div><div class="storage-track"><div class="storage-fill" style="width:${Math.max(2, progress)}%"></div></div><div class="storage-top" style="margin-top:7px"><span>${reviewed} 已复习 · ${due} 待复习</span><span>${streak ? '保持住' : '今天开始'}</span></div></div>
-    <div class="setting-actions" style="margin-top:14px">${due ? `<button class="btn btn-primary" data-route="review">${icon('play')}开始今日复习</button>` : `<button class="btn btn-primary" data-action="start-review" data-mode="random">${icon('play')}随机复习一道</button>`}<button class="btn btn-ghost" data-route="questions">${icon('book')}看错题本</button></div>
-  </div>`;
-}
-const baseRenderDashboardPlan = renderDashboard;
-renderDashboard = function () {
-  return baseRenderDashboardPlan() + planCard();
-};
-
-</script>
-  <script>
-/* ============================================================
-   错题拾遗 · 轻量学习台（方案 A）
-   ============================================================ */
-'use strict';
-
-function dashStreak() {
-  const dates = new Set(state.logs.map((l) => l.date).filter(Boolean));
-  let d = today();
-  if (!dates.has(d)) d = addDays(d, -1);
-  let n = 0;
-  while (dates.has(d) && n < 3650) { n++; d = addDays(d, -1); }
-  return n;
-}
-function dashReviewedToday() {
-  return new Set(state.logs.filter((l) => l.date === today()).map((l) => l.qid)).size;
-}
-
-function renderDashboardLight() {
-  const due = dueQuestions();
-  const dueCount = due.length;
-  const reviewed = dashReviewedToday();
-  const streak = typeof planStreak === 'function' ? planStreak() : dashStreak();
-  const active = state.questions.filter((q) => q.status !== 'mastered');
-  const topicMap = {};
-  active.forEach((q) => {
-    const k = q.chapter || q.topic || '未分类';
-    topicMap[k] = (topicMap[k] || 0) + 1;
+function trendGraph() {
+  const day = today();
+  const counts = new Map();
+  for (const log of state.logs) counts.set(log.date, (counts.get(log.date) || 0) + 1);
+  const data = Array.from({ length: trendPeriod }, (_, i) => {
+    const date = addDays(day, i + 1 - trendPeriod);
+    const label = trendPeriod === 7 ? weekday(parseDate(date)) : date.slice(-2);
+    return { date, label, count: counts.get(date) || 0 };
   });
-  const weak = Object.entries(topicMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const maxWeak = Math.max(1, ...weak.map((x) => x[1]));
-  const recent = state.questions.slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt))).slice(0, 3);
-  const progress = dueCount + reviewed ? Math.round(reviewed / (dueCount + reviewed) * 100) : 100;
+  const sum = data.reduce((n, d) => n + d.count, 0);
+  const step = Math.max(1, Math.ceil(Math.max(...data.map(d => d.count)) / 3));
+  return `<p>共复习 <b>${sum}</b> 次<span>日均 ${+(sum / trendPeriod).toFixed(1)} 次</span></p>
+    <div class="trend-plot" role="img" aria-label="${data.map(d => fmtDate(d.date) + '复习' + d.count + '次').join('，')}">
+      ${[0,1,2,3].map(i => `<div class="trend-grid" style="bottom:${i/3*100}%"><span>${i*step}</span></div>`).join('')}
+      ${data.map(d => `<div class="trend-day" title="${fmtDate(d.date)} · ${d.count} 次">
+        <div style="height:${100*d.count/(3*step)}%"></div>
+        <span>${d.date === day ? '今天' : d.label}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+function weakTopics() {
+  const topics = new Map();
+  for (const q of state.questions) {
+    if (q.status === 'mastered') continue;
+    const key = q.topic || q.chapter;
+    if (key) topics.set(key, (topics.get(key) || 0) + 1);
+  }
+  const top = [...topics].sort((a,b) => b[1] - a[1]).slice(0, 4);
+  if (!top.length) return '';
+  return `<section class="study-panel focus-topics">
+    <div class="panel-title"><h2>${icon('layers')}薄弱知识点</h2>
+      <button data-syllabus-action="browse">知识框架 ${icon('chevron','icon-sm')}</button>
+    </div>
+    <div class="focus-list">${top.map(([name, n], i) => `<button data-weak="${esc(name)}">
+      <b>0${i + 1}</b><span>${esc(name)}</span><small>${n} 道</small>${icon('chevron','icon-sm')}
+    </button>`).join('')}</div>
+  </section>`;
+}
+
+function renderDashboard() {
+  const due = dueQuestions().length;
   const total = state.questions.length;
-  const mastery = typeof masteryRate === 'function' ? masteryRate() : 0;
-
-  return `<div class="dash-light">
-    <div class="dash-top-grid">
-      <div class="dash-focus">
-        <div class="dash-kicker">TODAY'S FOCUS</div>
-        <h2>${dueCount ? `今天还有 <em>${dueCount}</em> 道<br>值得再想一遍` : '今天的复习<br>已经清完了'}</h2>
-        <p>${dueCount ? '先清到期，再开新题。' : '可以随机抽一道保持手感，或者录入新错题。'}</p>
-        <div class="dash-progress"><span style="width:${Math.max(3, progress)}%"></span></div>
-        <div class="dash-focus-bottom">
-          ${dueCount ? `<button class="btn btn-primary" data-action="start-review" data-mode="due">开始今日复习 ${icon('arrow', 'icon-sm')}</button>` : `<button class="btn btn-primary" data-action="start-review" data-mode="random">随机复习一道</button>`}
-          <span class="dash-streak">${icon('spark', 'icon-sm')} 连续 ${streak} 天</span>
+  const day = today();
+  const reviewed = new Set(state.logs.filter(l => l.date === day).map(l => l.qid)).size;
+  const goal = reviewed + due;
+  const recent = state.questions.slice().sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,4);
+  const headline = due ? `今天还有 <em>${due}</em> 道题待复习`
+    : !total ? '记录第一道错题' : reviewed ? '今日复习已完成' : '今天没有到期的错题';
+  const metrics = [
+    ['book', 'jade', '错题总数', total, '道', 'questions'],
+    ['done', 'blue', '今日已复习', reviewed, '道', 'review'],
+    ['flame', 'coral', '连续复习', planStreak(), '天', 'stats'],
+    ['target', 'violet', '掌握率', masteryRate(), '%', 'stats']
+  ];
+  return `<div class="study-home">
+    <section class="study-hero">
+      <div class="study-date">${icon('calendar')}${fmtDate(today(), true)}　${weekday().replace('周','星期')}</div>
+      <h2>${headline}</h2>
+      ${goal ? `<div class="study-progress">
+        <span class="study-track"><i style="width:${100*reviewed/goal}%"></i></span>已完成 ${reviewed} / ${goal} 道
+      </div>` : `<div class="study-progress">${total ? '随机抽一道，巩固学过的知识。' : '拍照、粘贴图片或输入题干，即可开始。'}</div>`}
+      <button class="btn btn-primary" ${total ? `data-action="start-review" data-mode="${due ? 'due' : 'random'}"` : 'data-action="add"'}>
+        ${due ? '开始今日复习' : total ? '随机复习一道' : '新增错题'}${icon('arrow')}
+      </button>
+    </section>
+    <div class="study-metrics">
+      ${metrics.map(([ic, color, label, num, unit, route]) => `<button class="study-panel metric" ${route === 'questions' ? 'data-library' : `data-route="${route}"`}>
+        <span class="metric-icon ${color}">${icon(ic)}</span><span>${label}<strong>${num}<small>${unit}</small></strong></span>
+      </button>`).join('')}
+    </div>
+    <div class="study-columns">
+      <section class="study-panel recent-panel">
+        <div class="panel-title"><h2>${icon('clock')}最近错题</h2><button data-library>查看全部 ${icon('chevron','icon-sm')}</button></div>
+        ${recent.length ? recent.map(recentRow).join('') : '<p class="empty-mini">录入后，最近更新的错题会显示在这里。</p>'}
+      </section>
+      <section class="study-panel trend-panel">
+        <div class="panel-title"><h2>${icon('trend')}复习趋势</h2>
+          <select id="trendPeriod" aria-label="统计周期">${[7,14].map(n => `<option value="${n}" ${trendPeriod === n ? 'selected' : ''}>近 ${n} 天</option>`).join('')}</select>
         </div>
-      </div>
-      <div class="card dash-quick">
-        <h3>快速录入</h3>
-        <p>拍照或粘贴题干，AI 自动识别知识点和具体考题项目。</p>
-        <button class="btn btn-primary" data-action="add">${icon('plus')}拍照 / 录入错题</button>
-        <div class="dash-quick-note">已开启“保存时自动识别”<br>会填入章节、知识点、具体考题项目。</div>
-      </div>
+        <div id="trendGraph">${trendGraph()}</div>
+        <button class="study-advice" data-ai-action="advice">${icon('spark')}AI 学习建议 ${icon('arrow','icon-sm')}</button>
+      </section>
     </div>
-
-    <div class="dash-two">
-      <div class="card card-pad">
-        <div class="card-head"><div><h2 class="card-title">最近错题</h2><p class="card-sub">接着上次的地方继续。</p></div><button class="btn btn-ghost btn-sm" data-route="questions">全部 ${total} 道 ${icon('arrow', 'icon-sm')}</button></div>
-        <div class="dash-recent">${recent.length ? recent.map((q, i) => `<div class="dash-recent-row" data-action="detail" data-id="${esc(q.id)}" role="button" tabindex="0"><span class="dash-num">${String(i + 1).padStart(2, '0')}</span><div class="dash-recent-main"><div class="dash-recent-title">${esc(titleOf(q))}</div><div class="dash-recent-meta">${esc(q.subject)}${q.topic ? ' · ' + esc(q.topic) : ''}${q.item ? ' · ' + esc(q.item) : ''}</div></div><span class="dash-pill ${q.status}">${esc(STATUS[q.status]?.label || q.status)}</span></div>`).join('') : '<div class="empty-mini">还没有错题，先录一道吧。</div>'}</div>
-      </div>
-      <div class="card card-pad">
-        <div class="card-head"><div><h2 class="card-title">薄弱知识点</h2><p class="card-sub">未掌握和复习中的题，按知识点聚合。</p></div><button class="btn btn-ghost btn-sm" data-syllabus-action="browse">${icon('spark', 'icon-sm')}知识框架 / 导图</button></div>
-        <div class="dash-weak">${weak.length ? weak.map(([n, v]) => `<div class="dash-weak-row"><div class="dash-weak-label"><span>${esc(n)}</span><strong>${v} 道</strong></div><div class="dash-weak-track"><span style="width:${Math.round(v / maxWeak * 100)}%"></span></div></div>`).join('') : '<div class="empty-mini">还没有未掌握的错题。</div>'}</div>
-        <div class="dash-ai-strip"><span><strong>AI 建议：</strong>先补最上面的知识点，再开新题。</span><button class="btn btn-ghost btn-sm" data-ai-action="advice">让 AI 分析 ${icon('arrow', 'icon-sm')}</button></div>
-      </div>
-    </div>
-
-    <div class="dash-bottom-grid">
-      <div class="card card-pad">
-        <div class="card-head"><div><h2 class="card-title">今日计划</h2><p class="card-sub">先复习，再录入。</p></div><span class="dash-pill">${progress}%</span></div>
-        <div class="dash-plan-nums"><div><strong>${dueCount}</strong><span>待复习</span></div><div><strong>${reviewed}</strong><span>已复习</span></div><div><strong>${streak}</strong><span>连续天数</span></div><div><strong>${mastery}%</strong><span>掌握率</span></div></div>
-        <div class="dash-plan-bar"><span style="width:${Math.max(3, progress)}%"></span></div>
-      </div>
-      <div class="card card-pad dash-ai-card">
-        <div class="card-head"><div><h2 class="card-title">AI 学习助手</h2><p class="card-sub">结合你的错题数据回答。</p></div><span class="dash-pill">随时问</span></div>
-        <p class="dash-quote">“今天先补哪个知识点？帮我排一下优先级。”</p>
-        <button class="btn btn-ghost" style="width:100%" data-chat-action="open">${icon('spark')}打开对话</button>
-      </div>
-    </div>
+    ${weakTopics()}
   </div>`;
 }
 
-const baseRenderDashboardLight = renderDashboard;
-renderDashboard = function () {
-  return renderDashboardLight();
-};
+function openLibrary(search = '', weak = '') {
+  state.filters = { search, weak, subject: 'all', status: 'all', sort: 'updated' };
+  navigate('questions');
+}
+
+$('#quickSearch').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('#quickQuery');
+  const text = input.value.trim();
+  input.value = '';
+  openLibrary(text);
+  if (!text) $('#searchInput').focus();
+});
+
+function focusSearch() {
+  if (state.route === 'questions') $('#searchInput').focus();
+  else if ($('#quickQuery').offsetWidth) $('#quickQuery').focus();
+  else $('#quickSearch').requestSubmit();
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id !== 'trendPeriod') return;
+  trendPeriod = Number(e.target.value);
+  $('#trendGraph').innerHTML = trendGraph();
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-library]')) openLibrary();
+  const topic = e.target.closest('[data-weak]');
+  if (topic) {
+    if (topic.dataset.weak) openLibrary('', topic.dataset.weak);
+    else { state.filters.weak = ''; render(); }
+  }
+  const menu = $('.more-tools');
+  if (!e.target.closest('.more-tools summary')) menu.open = false;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('.more-tools').open = false;
+});
 
 </script>
   <script>
@@ -6441,17 +6312,6 @@ function closeChat() {
   document.body.classList.remove('chat-open');
 }
 
-function injectChatFab() {
-  if ($('#aiChatFab')) return;
-  const btn = document.createElement('button');
-  btn.id = 'aiChatFab';
-  btn.className = 'ai-chat-fab';
-  btn.type = 'button';
-  btn.innerHTML = `${icon('spark')}<span>AI 助手</span>`;
-  btn.addEventListener('click', openChat);
-  document.body.appendChild(btn);
-}
-
 document.addEventListener('click', (event) => {
   const open = event.target.closest('[data-chat-action="open"]');
   if (open) { event.preventDefault(); openChat(); return; }
@@ -6469,7 +6329,7 @@ document.addEventListener('click', (event) => {
   }
 });
 
-document.addEventListener('DOMContentLoaded', () => setTimeout(injectChatFab, 600));
+
 window.addEventListener('pagehide', () => { if ($('#aiChatOverlay')) closeChat(); });
 
 </script>
@@ -6660,15 +6520,17 @@ function manualLandscapeOn() {
 }
 function applyLayout() {
   const on = manualLandscapeOn();
-  document.body.classList.toggle('force-desktop', on);
-  document.body.classList.toggle('auto-landscape', on);
+  const wide = on && window.innerWidth >= 900;
+  document.body.classList.toggle('force-desktop', wide);
+  document.body.classList.toggle('auto-landscape', wide);
   const info = $('#viewportInfo');
   if (info) info.textContent = `当前视口 ${window.innerWidth}×${window.innerHeight} · ${on ? '手动横屏布局' : '普通布局'}`;
-  const btn = document.querySelector('[data-display-action="landscape"]');
-  if (btn) {
+  document.querySelectorAll('[data-display-action="landscape"]').forEach(btn => {
+    const label = btn.querySelector('span');
+    if (label) label.textContent = on ? '退出横屏' : '横屏模式';
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
+  });
 }
 window.addEventListener('resize', applyLayout);
 document.addEventListener('visibilitychange', () => {
@@ -6923,6 +6785,7 @@ startReview = function (mode = 'due', id = null) {
 };
 const baseCloseReviewV2 = closeReview;
 closeReview = function () {
+  if (state.review?.saving) return;
   saveReviewSession();
   stopReviewTimer();
   reviewStartedAt = 0;
@@ -6991,13 +6854,13 @@ const baseRateV2 = rate;
 rate = async function (rating) {
   const q = currentReview();
   if (!q || !state.review || !state.review.revealed) return baseRateV2(rating);
-  const sched = schedule(q, rating);
-  await baseRateV2(rating);
+  const sched = await baseRateV2(rating);
+  if (!sched) return;
   if (state.review && state.review.index < state.review.total) {
     clusterNextFor(q);
     saveReviewSession();
   }
-  if (sched && sched.nextReview) toast('已记录 · 下次复习：' + fmtDate(sched.nextReview), 'success');
+  toast('已记录 · 下次复习：' + fmtDate(sched.nextReview), 'success');
 };
 
 /* 我的作答：拍照 / 相册 */
@@ -7166,96 +7029,6 @@ document.addEventListener('visibilitychange', () => {
 </script>
   <script>
 /* ============================================================
-   错题拾遗 · 首次使用提示 / 安装与使用说明入口（A+B）
-   ============================================================ */
-'use strict';
-
-const PROMO_DISMISS_KEY = 'cuoti_promo_dismissed_v1';
-
-function promoStandalone() {
-  return (typeof isStandaloneApp === 'function' && isStandaloneApp()) ||
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
-}
-
-function promoInstall() {
-  if (typeof installApp === 'function') installApp();
-  else window.open('./使用说明.html', '_blank');
-}
-
-function removePromoBanner() {
-  const b = $('#promoBanner');
-  if (b) b.remove();
-}
-function hidePromoInstallButtons() {
-  document.querySelectorAll('[data-promo-action="install"]').forEach((b) => { b.style.display = 'none'; });
-}
-
-function injectPromo() {
-  const main = document.querySelector('.main');
-  const topbar = document.querySelector('.topbar');
-  const view = $('#view');
-  if (!main || !topbar || !view) return;
-
-  // B：标题栏常驻入口
-  if (!document.querySelector('.promo-top-btn')) {
-    const right = document.querySelector('.topbar-right');
-    if (right) {
-      right.insertAdjacentHTML('afterbegin', `<button type="button" class="promo-top-btn landscape-entry" data-promo-action="landscape">${icon('repeat', 'icon-sm')}<span>横屏模式</span></button><button type="button" class="promo-top-btn" data-promo-action="help">${icon('book', 'icon-sm')}<span>使用说明</span></button><button type="button" class="promo-top-btn" data-promo-action="install">${icon('download', 'icon-sm')}<span>安装到桌面</span></button>`);
-    }
-  }
-
-  // 侧边栏底部固定入口
-  const foot = document.querySelector('.sidebar-foot');
-  if (foot && !$('#sidebarHelpLink')) {
-    foot.insertAdjacentHTML('beforeend', `<a id="sidebarHelpLink" class="sidebar-help-link" href="./使用说明.html" target="_blank" rel="noopener">${icon('book', 'icon-sm')} 使用说明</a>`);
-  }
-
-  // A：首次使用提示条
-  if (!promoStandalone() && !safeGet(PROMO_DISMISS_KEY) && !$('#promoBanner')) {
-    topbar.insertAdjacentHTML('afterend', `<div class="promo-banner" id="promoBanner">
-      <span class="promo-mark">?</span>
-      <div class="promo-text"><strong>第一次用？先花 3 分钟看使用说明</strong>安装、同步、AI、拍照、备份和常见错误都写在里面。</div>
-      <div class="promo-actions"><button type="button" class="btn btn-primary btn-sm" data-promo-action="help">打开使用说明</button><button type="button" class="btn btn-ghost btn-sm" data-promo-action="dismiss">先自己试试</button><button type="button" class="promo-close" data-promo-action="dismiss" aria-label="关闭">×</button></div>
-    </div>`);
-  }
-
-  if (promoStandalone()) {
-    removePromoBanner();
-    hidePromoInstallButtons();
-  }
-  if (typeof applyLayout === 'function') applyLayout();
-}
-
-document.addEventListener('click', (event) => {
-  const el = event.target.closest('[data-promo-action]');
-  if (!el) return;
-  event.preventDefault();
-  const action = el.dataset.promoAction;
-  if (action === 'install') promoInstall();
-  if (action === 'help') window.open('./使用说明.html', '_blank');
-  if (action === 'landscape' && typeof toggleManualLandscape === 'function') toggleManualLandscape();
-  if (action === 'dismiss') {
-    safeSet(PROMO_DISMISS_KEY, '1');
-    removePromoBanner();
-  }
-});
-
-window.addEventListener('appinstalled', () => {
-  removePromoBanner();
-  hidePromoInstallButtons();
-  toast('已安装到桌面');
-});
-
-function bootPromo(tries = 0) {
-  if (document.querySelector('.main') && document.querySelector('.topbar')) { injectPromo(); return; }
-  if (tries < 100) setTimeout(() => bootPromo(tries + 1), 150);
-}
-document.addEventListener('DOMContentLoaded', () => setTimeout(() => bootPromo(), 400));
-
-</script>
-  <script>
-/* ============================================================
    错题拾遗 · 录入增强
    草稿 / 两步录入 / 公式工具栏 / 原图对照 / AI 一键补全
    ============================================================ */
@@ -7325,17 +7098,28 @@ function entrySaveDraft() {
   }
 }
 
+window.addEventListener('pagehide', entrySaveDraft);
+
 function entryScheduleDraft() {
+  const form = entryRoot();
+  if (entryRestoring || !form || form.dataset.id) return;
   clearTimeout(entryDraftTimer);
-  entryDraftTimer = setTimeout(entrySaveDraft, 400);
+  entryDraftTimer = setTimeout(() => {
+    if (form === entryRoot()) entrySaveDraft();
+  }, 400);
 }
 
 function entryApplyDraft(data) {
-  if (!data) return;
-  entryRestoring = true;
   const form = entryRoot();
-  if (!form) return;
-  ['subject', 'type', 'topic', 'source', 'item', 'difficulty', 'status', 'reason', 'tags', 'question', 'myAnswer', 'answer', 'analysis'].forEach((name) => {
+  if (!data || !form) return;
+  entryRestoring = true;
+  // 先更新科目对应的大纲，旧草稿缺少章节时从知识点推断。
+  const subject = SUBJECTS.includes(data.subject) ? data.subject : $('#qSubject').value;
+  const chapter = syllabusChapters(subject).includes(data.chapter)
+    ? data.chapter : inferChapter(subject, data.topic);
+  fillClassification({ subject, chapter, topic: data.topic });
+  $('#qChapter').value = chapter;
+  ['type', 'source', 'item', 'difficulty', 'status', 'reason', 'tags', 'question', 'myAnswer', 'answer', 'analysis'].forEach((name) => {
     const el = form.querySelector(`[name="${name}"]`);
     if (!el) return;
     if (el.type === 'radio') {
@@ -7353,12 +7137,16 @@ function entryApplyDraft(data) {
   const star = document.getElementById('formStarred');
   if (star) star.value = state.formStarred ? '1' : '0';
   const starBtn = document.getElementById('formStarBtn');
-  if (starBtn) starBtn.classList.toggle('is-on', state.formStarred);
+  if (starBtn) {
+    starBtn.classList.toggle('is-on', state.formStarred);
+    starBtn.querySelector('span').textContent = state.formStarred ? '已标为重点' : '标为重点';
+  }
   entryRestoring = false;
   entryUpdateAllPreviews();
 }
 
 function entryClearDraft() {
+  clearTimeout(entryDraftTimer);
   try { localStorage.removeItem(ENTRY_DRAFT_KEY); } catch (e) {}
   const banner = document.querySelector('#entryDraftBanner');
   if (banner) banner.remove();
@@ -7464,6 +7252,7 @@ function entryAiFill() {
 {"question":"完整题干，保留公式 LaTeX","answer":"正确答案","analysis":"解题思路和关键步骤","subject":"政治|英语一|英语二|数学一|数学二|数学三|专业课一|专业课二|管综 之一","chapter":"章节","topic":"具体知识点","item":"具体考题项目","type":"选择题|填空题|解答题|证明题|其他 之一","reason":"概念不清|计算错误|审题偏差|思路错误|知识遗忘|方法不当|其他 之一","tags":["标签"]}
 只输出 JSON，不要代码块。`;
   callVisionGeneric(state.formImages[0], prompt).then((raw) => {
+    if (!q.isConnected) return;
     let r = null;
     try { const m = String(raw).match(/\{[\s\S]*\}/); if (m) r = JSON.parse(m[0]); } catch (e) {}
     if (!r) throw new Error('AI 没有返回可用的结构化结果');
@@ -7502,13 +7291,9 @@ function entryAiFill() {
   });
 }
 
-function entrySetup(id, tries = 0) {
-  const form = entryRoot();
-  if (!form) {
-    if (tries < 20) setTimeout(() => entrySetup(id, tries + 1), 60);
-    return;
-  }
-  if (form.dataset.entryReady) return;
+function entrySetup(form) {
+  if (!form || form !== entryRoot() || form.dataset.entryReady) return;
+  const id = form.dataset.id;
   form.dataset.entryReady = '1';
 
   const head = form.querySelector('.modal-body');
@@ -7563,6 +7348,7 @@ document.addEventListener('click', (event) => {
     }
     if (action === 'discard-draft') {
       entryClearDraft();
+      openForm();
       toast('已丢弃草稿');
     }
     return;
@@ -7577,7 +7363,8 @@ document.addEventListener('click', (event) => {
 const baseOpenFormEntry = openForm;
 openForm = function (id = null) {
   baseOpenFormEntry(id);
-  setTimeout(() => entrySetup(id), 80);
+  const form = entryRoot();
+  setTimeout(() => entrySetup(form), 80);
 };
 
 const baseRenderFormImagesEntry = renderFormImages;
@@ -7585,12 +7372,6 @@ renderFormImages = function () {
   baseRenderFormImagesEntry();
   entryImageReference();
   entryScheduleDraft();
-};
-
-const baseSaveFormEntry = saveForm;
-saveForm = async function (old) {
-  await baseSaveFormEntry(old);
-  if (!document.getElementById('questionForm')) entryClearDraft();
 };
 
 // 平板/手机键盘弹出时，把正在输入的字段带到可视区域
