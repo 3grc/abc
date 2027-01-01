@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172522">
-  <meta name="description" content="错题拾遗 2.2：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
-  <title>错题拾遗 · 2.2</title>
+  <meta name="description" content="错题拾遗 2.3：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
+  <title>错题拾遗 · 2.3</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -1429,6 +1429,21 @@ body.chat-open { overflow: hidden; }
 .mindmap-toolbar .select { width: auto; min-width: 120px; height: 34px; }
 .mindmap-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #fdfaf3; max-height: 62vh; }
 .mindmap-svg { display: block; min-width: 760px; }
+.map-root, .map-leaf {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:12px;overflow-wrap:anywhere;font-size:14px}
+.map-root {background:#194e42;color:white}
+.map-root .btn {background:#fff;color:#165044}
+.map-root small,.map-leaf small {display:block;margin-top:4px;font-size:11px}
+.map-root small {color:#d3e9df}
+.map-tree {margin-left:10px;border-left:2px solid #b8cfc5;padding:12px 0 0 16px}
+.map-tree summary {font-size:14px;cursor:pointer;font-weight:600;padding:7px 0}
+.map-tree summary small,.map-leaf small {color:var(--muted);font-weight:400}
+.map-tree summary,.map-leaf {position:relative;overflow-wrap:anywhere}
+.map-tree summary::before,.map-leaf::before {content:"";position:absolute;top:50%;left:-18px;width:16px;border-top:2px solid #b8cfc5}
+.map-leaf {background:#f7faf7;border:1px solid #dce8df;margin:5px 0 9px}
+.map-leaf b {color:#a54125}
+.map-leaf progress {display:block;height:7px;width:100%;margin-top:4px;accent-color:#21735d}
+.map-leaf>div {min-width:0;flex:1}
+.map-tree .btn,.map-root .btn {flex:none;min-height:40px;padding:0 10px}
 .mindmap-topic:hover rect { fill: #f7e3dc; }
 
 /* ---------- 紧凑模式 ---------- */
@@ -3326,7 +3341,7 @@ function renderReview() {
   const q = currentReview();
   if (!q || r.index >= r.total) {
     const total = r.results.again + r.results.hard + r.results.good + r.results.easy;
-    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>记忆需要间隔，明天再来一次会更牢。</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-action="close-review" data-home>返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="${dueQuestions().length ? 'due' : 'random'}">${icon('repeat')}${dueQuestions().length ? '继续复习' : '随机复习一道'}</button></div></div></div>`;
+    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>记忆需要间隔，明天再来一次会更牢。</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-syllabus-action="mindmap">思维导图</button><button class="btn btn-ghost" data-action="close-review" data-home>返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="${dueQuestions().length ? 'due' : 'random'}">${icon('repeat')}${dueQuestions().length ? '继续复习' : '随机复习一道'}</button></div></div></div>`;
     document.body.classList.add('modal-open');
     return;
   }
@@ -4609,20 +4624,82 @@ function mindSvg(subject) {
 }
 
 function openMindMap() {
-  const subjects = Object.keys(SYLLABUS);
-  const initial = state.filters.subject !== 'all' && subjects.includes(state.filters.subject) ? state.filters.subject : subjects[0];
-  openModal(`<div class="modal-head"><div><div class="modal-kicker">MIND MAP</div><h2 class="modal-title">知识框架思维导图</h2><p class="modal-sub">科目 → 章节 → 知识点 → 题型；点知识点跳到错题本。</p></div><button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div>
-  <div class="modal-body"><div class="mindmap-toolbar"><label>科目 <select class="select input" id="mindmapSubject">${subjects.map((s) => `<option value="${esc(s)}" ${s === initial ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label><span class="muted" style="font-size:10px">红色边 = 有未掌握</span></div><div id="mindmapCanvas">${mindSvg(initial)}</div></div>
-  <div class="modal-foot"><span class="muted" style="font-size:10px">点知识点 → 按该知识点筛选错题</span><div class="foot-right"><button class="btn btn-primary" data-action="close-modal">关闭</button></div></div>`, false);
-  setTimeout(() => {
-    const sel = $('#mindmapSubject');
-    if (sel) sel.addEventListener('change', () => { const c = $('#mindmapCanvas'); if (c) c.innerHTML = mindSvg(sel.value); });
-  }, 30);
+  const subjects = [...new Set([...state.questions.map(q => q.subject), ...Object.keys(SYLLABUS)])];
+  const initial = subjects.includes(state.filters.subject) ? state.filters.subject : subjects[0];
+  const recent = new Map();
+  for (const log of state.logs) {
+    const ratings = recent.get(log.qid) || [];
+    recent.set(log.qid, [...ratings.slice(-2), log.rating]);
+  }
+  const difficult = q => q.status !== 'mastered' &&
+    (recent.get(q.id) || []).filter(r => r === 'again' || r === 'hard').length >= 2;
+  openModal(`<div class="modal-head"><div><div class="modal-kicker">MIND MAP</div><h2 class="modal-title">错题思维导图</h2></div>
+    <button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div>
+    <div class="modal-body"><div class="mindmap-toolbar">
+      <label>科目<select class="select input" id="mindmapSubject">${options(subjects, initial)}</select></label>
+      <label>视图<select class="select input" id="mapView"><option value="mine">我的错题</option><option value="outline">完整大纲</option></select></label>
+    </div><div id="mindmapCanvas"></div></div>
+    <div class="modal-foot"><span class="muted" style="font-size:11px" id="mapHint"></span></div>`);
+  const canvas = $('#mindmapCanvas');
+  function draw() {
+    const subject = $('#mindmapSubject').value;
+    const outline = $('#mapView').value === 'outline';
+    $('#mapHint').textContent = outline ? '点知识点查看对应的错题。' : '反复卡住指最近 3 次评分中，至少 2 次选了「又忘了」或「有点难」，且仍未掌握。';
+    if (outline) { canvas.innerHTML = mindSvg(subject); return; }
+    const questions = state.questions.filter(q => q.subject === subject);
+    if (!questions.length) {
+      canvas.innerHTML = '<p class="empty-mini">该科目还没有错题。录入后会自动生成导图，也可以切换到完整大纲。</p>';
+      return;
+    }
+    const branches = new Map();
+    for (const q of questions) {
+      const chapter = q.chapter || inferChapter(subject, q.topic) || '未分章节';
+      if (!branches.has(chapter)) branches.set(chapter, new Map());
+      const topics = branches.get(chapter);
+      const name = q.topic || '未填知识点';
+      if (!topics.has(name)) topics.set(name, []);
+      topics.get(name).push(q);
+    }
+    const queues = [];
+    const practice = (list, label) => {
+      if (!list.length) return '';
+      const index = queues.push(list.map(q => q.id)) - 1;
+      return `<button class="btn btn-primary btn-sm" data-drill="${index}">${label} ${list.length} 题</button>`;
+    };
+    const active = questions.filter(q => q.status !== 'mastered');
+    const stuck = active.filter(difficult);
+    const pending = list => list.filter(q => q.status !== 'mastered').length;
+    const priority = list => list.filter(difficult).length * (questions.length + 1) + pending(list);
+    canvas.innerHTML = `<div class="map-root"><div><strong>${esc(subject)}</strong><small>已掌握 ${questions.length-active.length} / ${questions.length} 题</small></div>
+      ${stuck.length ? practice(stuck,'反复卡住') : practice(active,'练未掌握')}</div>
+      <div class="map-tree">${[...branches].map(([chapter, topics]) => {
+        const lists = [...topics.values()].flat();
+        return `<details open><summary>${esc(chapter)} <small>待巩固 ${pending(lists)}</small></summary>
+          ${[...topics].sort((a,b) => priority(b[1])-priority(a[1])).map(([name,list]) => {
+            const weak = list.filter(q => q.status !== 'mastered');
+            const count = list.filter(difficult).length;
+            const done = list.length - weak.length;
+            return `<div class="map-leaf"><div><strong>${esc(name)}</strong>
+              <small>已掌握 ${done}/${list.length}${count ? ' · <b>反复卡住 '+count+'</b>' : ''}</small>
+              <progress max="${list.length}" value="${done}" aria-label="已掌握"></progress></div>
+              ${weak.length ? practice(weak,'重做') : practice(list,'抽查')}</div>`;
+          }).join('')}</details>`;
+      }).join('')}</div>`;
+    canvas.onclick = event => {
+      const button = event.target.closest('[data-drill]');
+      if (!button) return;
+      const ids = queues[Number(button.dataset.drill)];
+      closeModal();
+      startReviewWithIds(ids);
+    };
+  }
+  $('#mindmapSubject').onchange = $('#mapView').onchange = draw;
+  draw();
 }
 
 document.addEventListener('click', (event) => {
   const el = event.target.closest('[data-syllabus-action="mindmap"]');
-  if (el) { event.preventDefault(); openMindMap(); }
+  if (el) { event.preventDefault(); if (state.review) closeReview(); openMindMap(); }
 });
 
 </script>
@@ -6235,10 +6312,10 @@ function weakTopics() {
     if (key) topics.set(key, (topics.get(key) || 0) + 1);
   }
   const top = [...topics].sort((a,b) => b[1] - a[1]).slice(0, 4);
-  if (!top.length) return '';
+  if (!state.questions.length) return '';
   return `<section class="study-panel focus-topics">
-    <div class="panel-title"><h2>${icon('layers')}薄弱知识点</h2>
-      <button data-syllabus-action="browse">知识框架 ${icon('chevron','icon-sm')}</button>
+    <div class="panel-title"><h2>${icon('layers')}${top.length ? '薄弱知识点' : '知识点练习'}</h2>
+      <button data-syllabus-action="mindmap">思维导图 ${icon('chevron','icon-sm')}</button>
     </div>
     <div class="focus-list">${top.map(([name, n], i) => `<button data-weak="${esc(name)}">
       <b>0${i + 1}</b><span>${esc(name)}</span><small>${n} 道</small>${icon('chevron','icon-sm')}

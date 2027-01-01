@@ -46,7 +46,7 @@ td:first-child{white-space:nowrap}
   <div class="hero">
     <div class="kicker">MISTAKE ARCHIVE · MANUAL</div>
     <h1>错题拾遗 · 完整使用说明</h1>
-    <p>适用于 v2.2。包含安装、同步、AI、拍照、备份、复习、思维导图，以及常见卡住的地方。</p>
+    <p>适用于 v2.3。包含安装、同步、AI、拍照、备份、复习、思维导图，以及常见卡住的地方。</p>
   </div>
 
   <div class="search"><input id="helpSearch" placeholder="搜索问题，例如：Token、Gist、相机、404、备份……"></div>
@@ -283,7 +283,7 @@ td:first-child{white-space:nowrap}
     <p>统计分析 → 大纲章节掌握度 → 浏览大纲 / 思维导图。</p>
     <h3>浏览大纲</h3>
     <p>按科目 → 章节 → 知识点显示题量、未掌握数、具体考题项目分布。点知识点跳到错题本筛选。</p>
-    <h3>思维导图</h3>
+    <h3>我的错题</h3><p>从总览或复习完成页打开思维导图。点重做只练未掌握的题，全部掌握后可抽查。若最近三次评分至少两次选又忘了或有点难，且仍未掌握，可在顶部集中练习这些反复卡住的题。评分和复习间隔沿用原规则。</p><h3>完整大纲</h3>
     <p>可视化树：科目 → 章节 → 知识点 → 具体考题项目。红色边框表示有未掌握，可以切换科目。</p>
     <h3>为什么是空的 / 不准</h3>
     <ul>
@@ -317,7 +317,7 @@ td:first-child{white-space:nowrap}
 
   <section id="update">
     <h2>12. 更新 / 缓存 / 旧版界面</h2>
-    <p>更新后打开 <code>https://3grc.github.io/abc/?v=2.2</code>，版本号可以强制绕过缓存。</p>
+    <p>更新后打开 <code>https://3grc.github.io/abc/?v=2.3</code>，版本号可以强制绕过缓存。</p>
     <ul>
       <li>电脑：Ctrl + F5 强制刷新。</li>
       <li>手机：完全关掉浏览器再打开。清理数据前务必导出备份。</li>
@@ -333,7 +333,7 @@ td:first-child{white-space:nowrap}
     <table>
       <tr><th>现象</th><th>原因</th><th>处理</th></tr>
       <tr><td>GitHub Pages 404</td><td>Pages 没开启，或分支/目录错</td><td>Settings → Pages → Deploy from branch → main / root</td></tr>
-      <tr><td>线上还是旧版</td><td>没上传新 index，或缓存</td><td>看仓库 index 大小；用 ?v=2.2；清缓存</td></tr>
+      <tr><td>线上还是旧版</td><td>没上传新 index，或缓存</td><td>看仓库 index 大小；用 ?v=2.3；清缓存</td></tr>
       <tr><td>没有“配置向导”</td><td>旧版 index</td><td>上传新版全部文件</td></tr>
       <tr><td>Failed to fetch</td><td>网络/接口被拦截，Supabase 旧版常见</td><td>新版用 DeepSeek/GitHub；检查网络</td></tr>
       <tr><td>401 Bad credentials</td><td>Token 无效/过期/复制不全</td><td>重新生成 Classic Token</td></tr>
@@ -342,7 +342,7 @@ td:first-child{white-space:nowrap}
       <tr><td>402 余额不足</td><td>DeepSeek 没余额</td><td>充值或不用 AI</td></tr>
       <tr><td>公式显示为 $...$</td><td>KaTeX CDN 没加载</td><td>联网重开；失败时保留原文</td></tr>
       <tr><td>相机打不开</td><td>不是 HTTPS / 权限拒绝 / 浏览器不支持</td><td>用 Edge；允许相机；退回相册</td></tr>
-      <tr><td>思维导图空白</td><td>没有题目或没选章节</td><td>恢复示例数据；给旧题补章节</td></tr>
+      <tr><td>思维导图空白</td><td>没有题目或没选章节</td><td>切换到有错题的科目或完整大纲</td></tr>
       <tr><td>同步后内容不一致</td><td>不同 Gist ID / 未同步 / 旧缓存</td><td>统一 ID，点立即同步，刷新</td></tr>
       <tr><td>保存没反应</td><td>没题干/图片，或 AI 正在识别</td><td>补题干；等 1-3 秒</td></tr>
     </table>
@@ -372,7 +372,7 @@ td:first-child{white-space:nowrap}
     <div class="note green">不要发送完整 Token、API Key 或配对二维码截图。</div>
   </section>
 
-  <div class="footer">错题拾遗 · 完整使用说明 · v2.2</div>
+  <div class="footer">错题拾遗 · 完整使用说明 · v2.3</div>
 </div>
 <script>
 (function(){
