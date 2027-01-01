@@ -9,11 +9,12 @@
 ----
 .github/workflows/build-apk.yml   GitHub Actions 自动打包
 android/                          Android 工程
-README-APK打包说明.txt            本文件
+APK打包说明.txt            本文件
 
 上传
 ----
-把 .github 和 android 两个文件夹，上传到 GitHub 仓库根目录：
+构建前请确保仓库根目录包含 .github、android、index.html、sw.js、使用说明.html、landscape.webp、favicon.svg、两个 webmanifest 与 icons 文件夹。
+
 https://github.com/3grc/abc/upload/main
 
 注意：要上传文件夹本身，不是里面的单个文件。
@@ -26,7 +27,7 @@ https://github.com/3grc/abc/upload/main
 4. 等 2-5 分钟
 5. 在完成的运行页面底部，下载 cuoti-apk
 6. 解压得到 app-debug.apk
-7. 发到平板安装，允许未知来源
+7. 在 Android 7.0 及以上手机或平板安装。调试包签名可能变化，正式升级请使用同一发布密钥签名。
 
 安装后
 ------
@@ -39,8 +40,9 @@ https://github.com/3grc/abc/upload/main
 重要：数据是分开的
 ------------------
 APK 里的 WebView 和华为浏览器/Edge 不是同一个存储。
-换到 APK 后，先在旧浏览器导出 JSON 备份；
-再在 APK 里导入，或连接同一个 Gist 同步。
+在原浏览器导出 JSON 备份，注册并登录后点“账号 → 从本机导入错题”。
+等显示“已同步”后，在 APK 登录同一账号。也可以直接在 APK 导入 JSON。
+遇到签名冲突时，先在旧应用导出备份。卸载应用会删除本机数据。
 
-AI Key 也要在 APK 里重新填一次。
-APK 仍然需要联网加载网页和调用 AI。
+AI Key 需要在 APK 里重新填一次。
+APK 内置离线页面。同步、AI 与更新网页需要联网。

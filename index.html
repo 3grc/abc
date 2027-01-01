@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172522">
-  <meta name="description" content="错题拾遗 2.0：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
-  <title>错题拾遗 · 2.0</title>
+  <meta name="description" content="错题拾遗 2.2：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
+  <title>错题拾遗 · 2.2</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -1593,6 +1593,7 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   position: sticky;
   bottom: 0;
   z-index: 3;
+  justify-content: flex-end;
   padding: 8px 18px;
   background: var(--card);
   box-shadow: 0 -8px 20px rgba(35,42,36,.06);
@@ -1616,7 +1617,24 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 
 /* ---------- 录入增强：草稿 / 两步 / 公式 / 原图 / AI 补全 ---------- */
 .entry-tools-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-soft); }
-.entry-tools-bar .hint { margin-left: auto; }
+.entry-tools-bar .btn { gap: 5px; }
+.entry-more { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.entry-more button { font-size: 13px; }
+#questionForm .form-col, #questionForm .field { min-width: 0; }
+#questionForm .entry-pair { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#questionForm .dropzone { min-height: 70px; padding: 10px; flex-direction: row; }
+#questionForm .image-list:empty { display: none; }
+#questionForm .form-error.show { margin: 0 0 10px; font-size: 13px; }
+#questionForm .entry-math-tools { margin: 0; }
+#questionForm .entry-math-tools button { font-size: 11px; padding: 4px 7px; }
+#questionForm .textarea:focus, #questionForm .input:focus { box-shadow: 0 0 0 3px var(--teal-soft); }
+#entryDraftTip { align-self: center; color: var(--muted); font-size: 12px; margin-right: auto; }
+@media (min-width: 760px) {
+  #questionForm .form-grid { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 24px; }
+  #questionForm .field > label { font-size: 14px; }
+  #questionForm .textarea { min-height: 137px; }
+  #questionForm .textarea-lg { min-height: 185px; }
+}
 .entry-simple .entry-optional { display: none !important; }
 .entry-draft-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #e5d2a8; border-radius: 9px; background: #fbf5e8; color: var(--gold); font-size: 10.5px; }
 .entry-draft-banner button { border: 0; background: transparent; color: var(--accent); font-size: 10px; font-weight: 700; cursor: pointer; }
@@ -1631,7 +1649,24 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 .entry-math-preview.has-math { display: block; }
 .entry-math-preview:empty { display: none; }
 @media (max-width: 640px) {
-  .entry-tools-bar .hint { margin-left: 0; width: 100%; }
+  .modal.form-modal .modal-head { align-items: center; padding: 8px 12px; gap: 10px; }
+  .modal.form-modal .modal-title { font-size: 18px; margin: 0; }
+  .modal.form-modal .modal-body { padding: 10px 12px; }
+  .modal.form-modal .modal-foot { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  #questionForm .form-grid, #questionForm .form-col { gap: 12px; }
+  #questionForm .textarea { min-height: 64px; padding: 7px 10px; line-height: 1.45; }
+  #questionForm .textarea-lg { min-height: 84px; }
+  #questionForm .input, #questionForm .textarea { font-size: 16px; }
+  #questionForm .dropzone { min-height: 40px; padding: 6px; }
+  #questionForm .dropzone span { display: none; }
+  .entry-tools-bar { padding: 6px; gap: 4px; }
+  .entry-tools-bar .btn { flex: 1; min-width: 0; height: 36px; padding: 0 3px; white-space: nowrap; }
+  .entry-tools-bar .icon { display: none; }
+  .entry-tools-bar .hint { flex-basis: 100%; text-align: center; }
+  #questionForm .entry-pair select { flex: none; height: 40px; }
+  #questionForm .entry-math-tools { gap: 4px; }
+  #questionForm .entry-math-tools button { padding: 3px 6px; }
+  #questionForm .entry-more { margin: 12px 0; gap: 6px; }
   .entry-image-ref { position: static; }
   .entry-image-ref img { width: 48px; height: 38px; }
 }
@@ -1644,7 +1679,7 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
     z-index: 8;
     margin-left: -2px;
     margin-right: -2px;
-    background: rgba(251,247,239,.97);
+    background: var(--card-soft);
     backdrop-filter: blur(8px);
   }
   .modal.form-modal .entry-tools-bar .btn { height: 38px; }
@@ -1686,14 +1721,14 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 }
 
 /* 复习作答照片 */
-.review-answer-photo { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fbf7ef; }
-.review-answer-photo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--soft); font-size: 10px; font-weight: 700; }
-.review-answer-photo-head > div { display: flex; gap: 5px; flex-wrap: wrap; }
-.review-answer-photo-head .btn { height: 30px; padding: 0 8px; font-size: 10px; }
-.review-answer-photo-body { position: relative; margin-top: 8px; }
-.review-answer-photo-body img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-.review-answer-remove { margin-top: 6px; border: 0; background: transparent; color: var(--muted); font-size: 9.5px; cursor: pointer; padding: 2px 0; }
-.review-answer-photo-empty { margin-top: 7px; color: var(--muted); font-size: 10.5px; }
+.review-answer-photo { margin: 12px 0; }
+.review-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.review-photo-actions .btn { flex: 1 0 108px; max-width: 210px; height: 44px; padding: 0 8px; font-size: 14px; }
+.review-photo-preview { display: block; width: 100%; margin-top: 10px; padding: 0; border: 1px solid var(--line); background: var(--card); border-radius: 10px; cursor: zoom-in; }
+.review-photo-preview img { width: 100%; max-height: min(42vh, 360px); object-fit: contain; border-radius: inherit; }
+.review-photo-caption { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.review-photo-caption button { padding: 8px; border: 0; background: transparent; color: var(--danger); font-size: 13px; }
+.review-answer .review-photo-actions .btn { font-size: 13px; }
 
 /* 复习前筛选 */
 .review-filter-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow-sm); }
@@ -1709,7 +1744,6 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   .review-filter-controls label { flex: 1 1 30%; }
   .review-filter-controls .select { width: 100%; min-width: 0; }
   .review-filter-controls .btn { width: 100%; }
-  .review-answer-photo-body img { max-height: 180px; }
 }
 
 /* 错题详情：窄屏操作区压缩成一行，别挡题目 */
@@ -2072,6 +2106,101 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+#accountButton {
+  position: relative; gap: 7px; padding: 0 13px;
+  color: var(--accent-dark); white-space: nowrap;
+}
+#accountButton span { max-width: 6em; overflow: hidden; text-overflow: ellipsis; }
+#accountButton[data-state]::after {
+  content: ""; position: absolute; top: 6px; left: 26px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--card);
+}
+#accountButton[data-state="已同步"]::after { background: #329364; }
+#accountButton[data-state="登录已过期"]::after,
+#accountButton[data-state="同步失败"]::after { background: var(--danger); }
+@media (max-width: 1080px) {
+  #accountButton span { max-width: 3em; }
+}
+@media (max-width: 760px), (min-width: 901px) and (max-width: 960px) {
+  #accountButton { height: 38px; gap: 5px; padding: 0 9px; font-size: 13px; }
+  #accountButton[data-state]::after { left: 21px; top: 4px; }
+}
+@media (max-width: 900px) {
+  body.force-desktop #quickSearch :is(input,kbd) { display: none; }
+}
+@media (max-width: 480px) {
+  .topbar-right .btn[data-action="add"] { width: 38px; padding: 0; }
+  .topbar-right .btn[data-action="add"] span { display: none; }
+  #accountButton span { max-width: 2em; }
+}
+@media (max-width: 389px) {
+  #accountButton { width: 38px; padding: 0; }
+  #accountButton span { display: none; }
+}
+.modal.account-dialog {
+  width: min(456px, 100%); min-width: 0;
+  max-height: min(94dvh, var(--app-vvh, 100dvh) - 16px);
+}
+.account-dialog .modal-head { align-items: center; padding: 18px 22px; }
+.account-dialog .modal-title { margin: 0; display: flex; gap: 10px; align-items: center; font-size: 21px; }
+.account-dialog .modal-title .icon { color: var(--accent); width: 24px; height: 24px; }
+.account-dialog .modal-body { padding: 20px 22px calc(22px + env(safe-area-inset-bottom)); }
+.account-dialog form, .account-panel { display: grid; gap: 16px; }
+.account-tabs { display: flex; border-radius: 11px; padding: 4px; background: var(--paper-deep); }
+.account-tabs button {
+  flex: 1; height: 36px; border: none; border-radius: 8px;
+  color: var(--ink-soft); background: none;
+}
+.account-tabs button[aria-pressed=true] {
+  background: var(--card); color: var(--accent-dark); font-weight: 600;
+  box-shadow: 0 1px 5px #174c3c18;
+}
+.account-dialog .field label { font-size: 14px; letter-spacing: 0; }
+.account-dialog .input { height: 44px; font-size: 16px; background: var(--card); }
+.account-dialog .input:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+.account-dialog .input[readonly] { background: var(--card-soft); color: var(--muted); }
+.account-dialog .input[aria-invalid=true] { border-color: var(--danger); }
+.account-dialog p, .account-dialog small, .account-card p {
+  margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere;
+}
+.account-password { position: relative; }
+.account-password .input { padding-right: 60px; }
+.account-password button {
+  position: absolute; right: 1px; top: 1px; height: 42px; padding: 0 13px;
+  border: none; background: transparent; color: var(--accent); font-size: 13px;
+}
+.account-dialog .btn { font-size: 14px; height: 44px; }
+.account-dialog .account-warning { color: #85561c; }
+.account-dialog .account-error { color: var(--danger); }
+.account-dialog .account-success { color: var(--accent); }
+.account-summary {
+  background: var(--card-soft); border: 1px solid var(--line);
+  border-radius: 12px; padding: 15px; overflow-wrap: anywhere;
+}
+.account-summary strong { font-size: 18px; }
+.account-summary span { display: block; margin-top: 4px; font-weight: 600; color: var(--accent-dark); }
+.account-summary p { margin-top: 4px; }
+.account-card p { margin-bottom: 14px; }
+.account-dialog .account-footnote { margin-top: 16px; }
+@media (max-width: 480px) {
+  .account-dialog .modal-head, .account-dialog .modal-body { padding: 16px; }
+  .account-dialog .modal-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+
+.settings-grid[data-grouped] { grid-template-columns: minmax(0,1fr) !important; max-width: 860px; margin: 0 auto; gap: 10px; }
+.setting-group { border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.setting-group summary { display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none; font-size:15px; font-weight:600; padding:17px 22px; }
+.setting-group summary::-webkit-details-marker { display:none; }
+.setting-group summary .icon { color:var(--teal); }
+.setting-group summary .icon:last-child { margin-left:auto; transition:transform .15s; }
+.setting-group[open] summary .icon:last-child { transform:rotate(90deg); }
+.setting-group .settings-card { box-shadow:none; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; }
+.setting-group .settings-card p, .setting-group .btn-sm { font-size:13px; }
+.setting-group .settings-card .hint, .setting-group .sync-install-tip { font-size:12px; }
+.settings-grid .account-card { margin-bottom:6px; }
+@media (max-width: 560px) { .setting-group summary { padding:15px 16px; } }
 </style>
 </head>
 <body>
@@ -2199,8 +2328,235 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
    ============================================================ */
 'use strict';
 
-const APP_VERSION = '2.0';
-const DB_NAME = 'cuoti_shiyi_db';
+/* 游客继续使用原来的存储键。每个账号拥有独立的本机缓存、草稿、设置及快照。 */
+'use strict';
+const SESSION_KEY = 'cuoti_account_v1';
+function readSession() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SESSION_KEY));
+    return data && /^[a-f0-9]{32}$/.test(data.id) && data.token && data.key ? data : null;
+  } catch { return null; }
+}
+const accountSession = readSession();
+const accountPrefix = accountSession ? 'cuoti:' + accountSession.id + ':' : '';
+const appStorage = {
+  getItem(k) { return localStorage.getItem(accountPrefix + k); },
+  setItem(k,v) { localStorage.setItem(accountPrefix + k,v); },
+  removeItem(k) { localStorage.removeItem(accountPrefix + k); }
+};
+
+const cloudAccount = (() => {
+  const endpoint = 'https://cuoti-sync-3grc.lasttangerine64.chatgpt.site/v1/';
+  const session = accountSession;
+  const encoder = new TextEncoder();
+  let status = session ? '等待同步' : '未登录', detail = '';
+  let running, timer, revision = -1, remote, changes = 0, switching = false;
+  function show(label, message = '') {
+    status = label;
+    detail = message;
+    updateAccountUI();
+  }
+  function active() {
+    return session && !switching && readSession()?.token === session.token;
+  }
+  function fail(message, code) {
+    const error = new Error(message);
+    error.code = code;
+    throw error;
+  }
+  async function call(path, body) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), path === 'logout' ? 5000 : 45000);
+    try {
+      const response = await fetch(endpoint + path, {
+        method:'POST', body:JSON.stringify(body), credentials:'omit', cache:'no-store',
+        redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal
+      });
+      if (!response.ok) {
+        const messages = {400:'请检查输入的账号格式。',401:path === 'login' ? '用户名或密码不正确。' : '登录已过期，请重新登录。',
+          409:path === 'register' ? '用户名已被使用，请换一个。' : '其他设备正在更新，请稍后重试。',
+          413:'题库超出同步容量，请先导出备份。',429:'操作过于频繁，请稍后再试。'};
+        fail(messages[response.status] || '同步服务暂时不可用，请稍后再试。', response.status);
+      }
+      return await response.json();
+    } catch (error) {
+      if (error instanceof TypeError || error.name === 'AbortError') fail('无法连接同步服务，请检查网络。','offline');
+      throw error;
+    } finally { clearTimeout(timeout); }
+  }
+  function encode(bytes) {
+    let str = '';
+    for (let i=0; i<bytes.length; i+=16384) str += String.fromCharCode(...bytes.subarray(i, i+16384));
+    return btoa(str);
+  }
+  const decode = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  async function login(username, password, register = false) {
+    const name = username.trim().toLowerCase();
+    if (!/^[a-z0-9_\u4e00-\u9fff-]{3,32}$/.test(name)) fail('请使用 3–32 个汉字、英文、数字、下划线或短横线。');
+    if ([...password].length < 10 || [...password].length > 128) fail('密码应为 10–128 个字符。');
+    if (!crypto.subtle) fail('请使用支持加密的浏览器并通过 HTTPS 打开。');
+    // 两个独立的派生块，服务器只接收登录凭据，永远不接收解密密钥。
+    const source = await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({
+      name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:encoder.encode('cuoti-sync/v1/'+name)
+    },source,512));
+    const proof = Array.from(bits.subarray(0,32), n => n.toString(16).padStart(2,'0')).join('');
+    const data = await call(register ? 'register' : 'login', {name,proof});
+    if (!data.id || !data.token || data.name !== name) fail('登录响应无效，请重试。');
+    localStorage.setItem(SESSION_KEY,JSON.stringify({...data,key:encode(bits.subarray(32))}));
+    switching = true;
+    location.reload();
+  }
+  async function logout() {
+    if (!session || switching) return;
+    if (status === '等待同步' && navigator.onLine) await sync().catch(()=>{});
+    switching = true;
+    clearTimeout(timer);
+    try { await call('logout',{token:session.token}); } catch { /* 离线仍可退出本机 */ }
+    if (readSession()?.token === session.token) localStorage.removeItem(SESSION_KEY);
+    location.reload();
+  }
+  async function cipherKey() {
+    return crypto.subtle.importKey('raw',decode(session.key),'AES-GCM',false,['encrypt','decrypt']);
+  }
+  async function seal(json) {
+    const bytes = encoder.encode(json);
+    if (bytes.length > 12*1024*1024-32) fail('题库超过 12 MB 同步上限。已保存在本机，请先导出备份。');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt({name:'AES-GCM',iv},await cipherKey(),bytes);
+    const result = new Uint8Array(12+sealed.byteLength);
+    result.set(iv);
+    result.set(new Uint8Array(sealed),12);
+    return encode(result);
+  }
+  async function unseal(payload) {
+    try {
+      const bytes = decode(payload);
+      const raw = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},await cipherKey(),bytes.subarray(12));
+      const data = JSON.parse(new TextDecoder().decode(raw));
+      if (Array.isArray(data.questions) && Array.isArray(data.logs)) return data;
+    } catch { /* 无法认证的内容绝不能被当作空题库覆盖 */ }
+    fail('无法解密云端数据，已停止同步。请退出后重新登录。');
+  }
+  function combine(local, cloud) {
+    const merged = mergeGist(local,cloud);
+    const ids = new Set(merged.questions.map(q => q.id));
+    merged.logs = merged.logs.filter(l => ids.has(l.qid) && (!merged.resetAt || l.at > merged.resetAt)).slice(-800);
+    return merged;
+  }
+  function incoming(q) {
+    const deletedAt = gistLatest(gistMeta.deleted[q.id],gistMeta.resetAt);
+    return deletedAt && q.updatedAt <= deletedAt ? {...q,updatedAt:new Date().toISOString()} : q;
+  }
+  async function importLocal() {
+    if (!active()) return;
+    const examples = new Map(seedQuestions().map(q=>[q.id,q]));
+    let questions = [];
+    if (window.indexedDB) {
+      const db = await openDB('cuoti_shiyi_db');
+      try { questions = await reqPromise(db.transaction(STORE).objectStore(STORE).getAll()); }
+      finally { db.close(); }
+    }
+    if (!questions.length) questions = JSON.parse(localStorage.getItem(LS_QUESTIONS) || '[]');
+    const originalPhotos = JSON.parse(localStorage.getItem('cuoti_review_answer_images_v1') || '{}');
+    const guests = questions.map(q=>normalize({...q,reviewPhoto:q.reviewPhoto || originalPhotos[q.id]}))
+      .filter(q => !sameExample(q, examples.get(q.id)));
+    if (!guests.length) return '没有需要导入的本机错题。';
+    const ids = new Set(guests.map(q => q.id));
+    const logs = JSON.parse(localStorage.getItem(LS_LOGS) || '[]').filter(l => ids.has(l.qid));
+    const merged = combine({questions:guests.map(incoming),logs},collectGist());
+    if (!active()) return;
+    await Store.bulk(merged.questions);
+    state.questions = merged.questions;
+    state.logs = merged.logs;
+    saveLogs();
+    render();
+    await sync();
+    return '已合并本机错题，共处理 ' + guests.length + ' 道。';
+  }
+  function changed() {
+    if (!active()) return;
+    ++changes;
+    clearTimeout(timer);
+    show(navigator.onLine ? '等待同步' : '离线', '已保存在本机，联网后自动同步。');
+    timer = setTimeout(auto,900);
+  }
+  function auto() {
+    if (active() && window.__CUOTI_READY__ && status !== '登录已过期') sync().catch(()=>{});
+  }
+  async function exchange() {
+    show('同步中');
+    for (let attempt=0; attempt<4; attempt++) {
+      try {
+        const token = session.token;
+        const read = await call('read',{token,revision});
+        if (!active()) return;
+        if (!read.unchanged) {
+          if (!Number.isSafeInteger(read.revision) || (read.revision && !read.payload)) fail('云端数据不完整，已停止同步。');
+          remote = read.payload ? await unseal(read.payload) : gistEmpty();
+          revision = read.revision;
+        }
+        if (!remote || revision !== read.revision) fail('同步版本不一致。');
+        const seq = changes;
+        const local = collectGist();
+        if (!local.profileUpdatedAt) local.profile = {};
+        const merged = combine(local,remote);
+        const json = JSON.stringify(merged);
+        const needsApply = JSON.stringify(local) !== json;
+        if (json !== JSON.stringify(remote)) {
+          const payload = await seal(json);
+          if (!active()) return;
+          if (seq !== changes) continue;
+          const wrote = await call('write',{token,revision,payload});
+          if (wrote.revision !== revision+1) fail('无法确认同步结果。');
+          remote = merged;
+          revision = wrote.revision;
+        }
+        if (!active()) return;
+        if (seq !== changes) continue;
+        if (needsApply) {
+          if (state.review || $('#questionForm') || $('#modalRoot .modal:not(.account-dialog)')) {
+            show('等待同步','结束当前操作后自动更新。');
+            return;
+          }
+          await applyGist(merged,revision,new Date().toISOString());
+          if (seq !== changes) continue;
+        }
+        show('已同步','最近同步 ' + fmtDateTime(new Date().toISOString()));
+        return;
+      } catch (error) {
+        if (error.code === 409 && attempt < 3) { revision = -1; continue; }
+        throw error;
+      }
+    }
+    fail('操作较频繁，稍后自动同步。');
+  }
+  function sync() {
+    if (!active()) return Promise.resolve();
+    if (running) return running;
+    clearTimeout(timer);
+    running = exchange().catch(error => {
+      show(error.code === 401 ? '登录已过期' : error.code === 'offline' ? '离线' : '同步失败',error.message);
+      throw error;
+    }).finally(() => { running = null; updateAccountUI(); });
+    updateAccountUI();
+    return running;
+  }
+  addEventListener('storage',e => {
+    if (e.key === SESSION_KEY && !switching) location.reload();
+  });
+  if (session) {
+    addEventListener('online',auto);
+    addEventListener('offline',()=>show('离线','联网后自动同步。'));
+    document.addEventListener('visibilitychange',()=>{ if (!document.hidden) auto(); });
+    setInterval(()=>{ if (!document.hidden) auto(); },30000);
+  }
+  return { login,logout,importLocal,sync,auto,changed,incoming,
+    username:session?.name || '', get status(){return status;}, get detail(){return detail;}, get busy(){return Boolean(running);} };
+})();
+
+const APP_VERSION = '2.2';
+const DB_NAME = accountPrefix + 'cuoti_shiyi_db';
 const STORE = 'questions';
 const LS_QUESTIONS = 'cuoti_shiyi_questions_v1';
 const LS_LOGS = 'cuoti_shiyi_logs_v1';
@@ -2280,9 +2636,13 @@ function debounce(fn, ms = 120) {
 function withTimeout(p, ms, label) {
   return Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms))]);
 }
-function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+function safeGet(k) { try { return appStorage.getItem(k); } catch { return null; } }
+function safeSet(k, v) { try { appStorage.setItem(k, v); return true; } catch { return false; } }
 function download(blob, name) {
+  if (window.CuotiExport?.postMessage) {
+    blob.text().then(text => window.CuotiExport.postMessage(name + '\n' + text)).catch(() => toast('读取备份失败', 'error'));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -2305,10 +2665,10 @@ function weekday(d = new Date()) { return ['周日', '周一', '周二', '周三
 function reqPromise(req) {
   return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
 }
-function openDB() {
+function openDB(name = DB_NAME) {
   return new Promise((res, rej) => {
     if (!('indexedDB' in window)) return rej(new Error('no indexedDB'));
-    const r = indexedDB.open(DB_NAME, 1);
+    const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error || new Error('open failed'));
@@ -2323,7 +2683,7 @@ const Store = {
   local() {
     try { const x = JSON.parse(safeGet(LS_QUESTIONS) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; }
   },
-  writeLocal(items) { localStorage.setItem(LS_QUESTIONS, JSON.stringify(items)); },
+  writeLocal(items) { appStorage.setItem(LS_QUESTIONS, JSON.stringify(items)); },
   async all() {
     if (this.mode === 'idb') {
       const tx = this.db.transaction(STORE, 'readonly');
@@ -2360,12 +2720,13 @@ const Store = {
       await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
       return;
     }
-    localStorage.removeItem(LS_QUESTIONS);
+    appStorage.removeItem(LS_QUESTIONS);
   },
-  async bulk(items) {
+  async bulk(items, replace = false) {
     if (this.mode === 'idb') {
       const tx = this.db.transaction(STORE, 'readwrite');
       const s = tx.objectStore(STORE);
+      if (replace) s.clear();
       items.forEach((q) => s.put(q));
       await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
       return;
@@ -2374,7 +2735,7 @@ const Store = {
   }
 };
 function loadLogs() { try { const x = JSON.parse(safeGet(LS_LOGS) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } }
-function saveLogs() { try { localStorage.setItem(LS_LOGS, JSON.stringify(state.logs.slice(-800))); } catch {} }
+function saveLogs() { try { appStorage.setItem(LS_LOGS, JSON.stringify(state.logs.slice(-800))); } catch {} }
 
 /* ---------------- data ---------------- */
 function normalize(raw = {}) {
@@ -2398,6 +2759,7 @@ function normalize(raw = {}) {
     reason: REASONS.includes(raw.reason) ? raw.reason : (raw.reason || '其他'),
     tags: tags.map((x) => String(x).trim()).filter(Boolean).slice(0, 8),
     images: images.filter((x) => typeof x === 'string' && x.startsWith('data:image/')).slice(0, 4),
+    reviewPhoto: typeof raw.reviewPhoto === 'string' && raw.reviewPhoto.startsWith('data:image/') ? raw.reviewPhoto : '',
     starred: Boolean(raw.starred),
     aiGenerated: Boolean(raw.aiGenerated),
     aiVerified: Boolean(raw.aiVerified),
@@ -2684,10 +3046,10 @@ function renderSettings() {
   const max = 50 * 1048576;
   const mode = Store.mode === 'idb' ? 'IndexedDB（容量更大）' : '本地存储（兼容模式）';
   return `<div class="settings-grid">
-    <div class="card settings-card"><h3>${icon('download')}数据备份</h3><p>数据只保存在当前浏览器里。换电脑、换浏览器或清理缓存前，先导出 JSON 备份。</p><div class="setting-actions"><button class="btn btn-primary" data-action="export-json">${icon('download')}导出 JSON</button><button class="btn btn-ghost" data-action="import-json">${icon('upload')}导入 JSON</button><button class="btn btn-ghost" data-action="export-csv">${icon('book')}导出 CSV</button><button class="btn btn-ghost" data-action="print" data-scope="all">${icon('print')}打印全部</button></div><div class="storage-box"><div class="storage-top"><span>当前数据体积</span><strong>${fmtSize(bytes)}</strong></div><div class="storage-track"><div class="storage-fill" style="width:${Math.min(100, Math.max(1, bytes / max * 100))}%"></div></div><div class="storage-top" style="margin-top:7px"><span>${mode}</span><span>${state.questions.length} 道错题</span></div></div></div>
-    <div class="card settings-card"><h3>${icon('spark')}示例与重置</h3><p>第一次打开会有一组示例错题，方便熟悉功能。可以恢复示例，或清空全部数据重新开始。</p><div class="setting-actions"><button class="btn btn-ghost" data-action="restore-demo">${icon('refresh')}恢复示例数据</button><button class="btn btn-danger" data-action="clear-all">${icon('trash')}清空全部数据</button></div><div class="about-note" style="margin-top:16px"><strong>建议：</strong>每周导出一次 JSON。图片会自动压缩到长边 1400px。</div></div>
+    <div class="card settings-card"><h3>${icon('download')}数据备份</h3><p>导出 JSON 可保留题目、照片和复习记录。</p><div class="setting-actions"><button class="btn btn-primary" data-action="export-json">${icon('download')}导出 JSON</button><button class="btn btn-ghost" data-action="import-json">${icon('upload')}导入 JSON</button><button class="btn btn-ghost" data-action="export-csv">${icon('book')}导出 CSV</button><button class="btn btn-ghost" data-action="print" data-scope="all">${icon('print')}打印全部</button></div><div class="storage-box"><div class="storage-top"><span>当前数据体积</span><strong>${fmtSize(bytes)}</strong></div><div class="storage-track"><div class="storage-fill" style="width:${Math.min(100, Math.max(1, bytes / max * 100))}%"></div></div><div class="storage-top" style="margin-top:7px"><span>${mode}</span><span>${state.questions.length} 道错题</span></div></div></div>
+    <div class="card settings-card"><h3>${icon('spark')}示例与重置</h3><p>${accountSession ? '清空后，此账号的其他设备也会同步清空。' : '恢复示例会替换当前题库。操作前请先备份。'}</p><div class="setting-actions"><button ${accountSession ? 'hidden' : ''} class="btn btn-ghost" data-action="restore-demo">${icon('refresh')}恢复示例数据</button><button class="btn btn-danger" data-action="clear-all">${icon('trash')}清空全部数据</button></div><div class="about-note" style="margin-top:16px"><strong>建议：</strong>每周导出一次 JSON。图片会自动压缩到长边 1400px。</div></div>
     <div class="card settings-card"><h3>${icon('target')}快捷键</h3><p>复习时尽量不看鼠标，用键盘完成“回忆—评分”的循环。</p><ul class="kbd-list"><li><span>新增错题</span><kbd>N</kbd></li><li><span>聚焦搜索</span><kbd>/</kbd></li><li><span>显示答案</span><kbd>Space</kbd></li><li><span>评分：又忘了 / 有点难 / 想起来了 / 很熟练</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span></li><li><span>关闭弹窗</span><kbd>Esc</kbd></li></ul></div>
-    <div class="card settings-card"><h3>${icon('book')}关于错题拾遗</h3><p>一个不联网、不注册、打开就能用的错题本。把“抄题”变成“归因”，把“看过”变成“会了”。</p><div class="about-note"><strong>数据在哪？</strong><br>只在你当前浏览器。清理浏览器数据、换浏览器或换电脑都会丢失，所以一定要导出备份。</div><div class="divider"></div><div class="row" style="justify-content:space-between"><span class="muted" style="font-size:9.5px">版本 ${APP_VERSION} · 离线版</span><button class="btn btn-ghost btn-sm" data-action="show-help">${icon('spark', 'icon-sm')}使用说明</button></div></div>
+    <div class="card settings-card"><h3>${icon('book')}关于错题拾遗</h3><p>录入错题、整理知识点，按计划重新作答。</p><div class="about-note"><strong>数据在哪？</strong><br>游客题库保存在本机。登录后，当前账号的错题和复习记录加密同步。清理数据前请先导出备份。</div><div class="divider"></div><div class="row" style="justify-content:space-between"><span class="muted" style="font-size:9.5px">版本 ${APP_VERSION}</span><button class="btn btn-ghost btn-sm" data-action="show-help">${icon('spark', 'icon-sm')}使用说明</button></div></div>
   </div>`;
 }
 
@@ -2755,27 +3117,49 @@ function openForm(id = null) {
   const q = old || normalize({ subject: state.filters.subject !== 'all' ? state.filters.subject : '数学', status: 'new', reason: '概念不清', type: '选择题' });
   state.formImages = q.images.slice();
   state.formStarred = q.starred;
-  openModal(`<div class="modal-head"><div><div class="modal-kicker">${old ? 'EDIT' : 'NEW ENTRY'}</div><h2 class="modal-title">${old ? '编辑错题' : '录入一道错题'}</h2><p class="modal-sub">先写清“错在哪”，比抄一遍答案更有用。</p></div><button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div>
-  <form id="questionForm" data-id="${esc(old ? old.id : '')}" novalidate><div class="modal-body"><div class="form-error" id="formError"></div><div class="form-grid">
+  openModal(`<div class="modal-head"><h2 class="modal-title">${old ? '编辑错题' : '录入错题'}</h2>
+    ${old ? '' : '<span id="entryDraftTip" role="status">草稿自动保存</span>'}
+    <button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div>
+  <form id="questionForm" class="${old ? '' : 'entry-simple'}" data-id="${esc(old ? old.id : '')}" novalidate><div class="modal-body">
+  <div class="entry-tools-bar">
+    <button type="button" class="btn btn-primary btn-sm" id="liveCameraTopBtn" data-camera-action="live">${icon('image', 'icon-sm')}拍照录题</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-camera-action="gallery">${icon('image', 'icon-sm')}从相册选</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="ocrImageBtn" data-vision-action="ocr">识别文字</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-entry-action="ai-fill">${icon('spark', 'icon-sm')}AI 补全</button>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galleryInput" accept="image/*" multiple hidden>
+    <span class="hint">支持框选题图，最多 4 张，请遮挡个人信息</span>
+  </div>
+  <div class="form-error" id="formError" role="alert"></div>
+  <div class="form-grid">
     <div class="form-col">
-      <div class="field"><label for="qQuestion">题干 <span class="req">*</span><span class="hint">可直接粘贴文字，也可以只传图片</span></label><textarea class="textarea textarea-lg" id="qQuestion" name="question" placeholder="把题目贴在这里…">${esc(q.question)}</textarea></div>
-      <div class="field"><label for="qMyAnswer">我的答案 / 思路</label><textarea class="textarea" id="qMyAnswer" name="myAnswer" placeholder="当时是怎么想的？错在哪一步？">${esc(q.myAnswer)}</textarea></div>
-      <div class="field"><label for="qAnswer">正确答案</label><textarea class="textarea" id="qAnswer" name="answer" placeholder="正确答案或关键步骤">${esc(q.answer)}</textarea></div>
-      <div class="field"><label for="qAnalysis">解析 / 方法总结</label><textarea class="textarea" id="qAnalysis" name="analysis" placeholder="下次遇到同类题，先做什么？">${esc(q.analysis)}</textarea></div>
-      <div class="field"><label>题目图片<span class="hint">支持粘贴、拖拽，最多 4 张</span></label><div class="dropzone" id="imageDropzone" tabindex="0" role="button">${icon('image', 'icon-lg')}<strong>拖拽图片到这里，或点击选择</strong><span>也可以直接 Ctrl+V 粘贴截图</span><input type="file" id="formImageInput" accept="image/*" multiple hidden></div><div class="image-list" id="formImageList"></div></div>
+      <div class="field-row entry-pair"><div class="field"><label for="qSubject">学科 <span class="req">*</span></label><select class="select input" id="qSubject" name="subject">${options(SUBJECTS, q.subject)}</select></div><div class="field"><label for="qReason">错因 <span class="req">*</span></label><select class="select input" id="qReason" name="reason">${options(REASONS, q.reason || '概念不清')}</select></div></div>
+      <div class="field"><label for="qQuestion">题干 <span class="hint">输入文字或添加题图，二选一即可</span></label><textarea class="textarea textarea-lg" id="qQuestion" name="question" placeholder="把题目贴在这里…">${esc(q.question)}</textarea></div>
+      <div class="field"><div class="dropzone" id="imageDropzone" tabindex="0" role="button">${icon('image', 'icon-lg')}<strong>拖拽图片到这里，或点击选择</strong><span>支持粘贴，最多 4 张</span><input type="file" id="formImageInput" accept="image/*" multiple hidden></div><div class="image-list" id="formImageList"></div></div>
     </div>
     <div class="form-col">
-      <div class="field-row"><div class="field"><label for="qSubject">学科 <span class="req">*</span></label><select class="select input" id="qSubject" name="subject">${options(SUBJECTS, q.subject)}</select></div><div class="field"><label for="qType">题型</label><select class="select input" id="qType" name="type">${options(TYPES, q.type || '其他')}</select></div></div>
-      <div class="field-row"><div class="field"><label for="qTopic">章节 / 知识点</label><input class="input" id="qTopic" name="topic" value="${esc(q.topic)}" placeholder="例：导数与最值"></div><div class="field"><label for="qSource">来源</label><input class="input" id="qSource" name="source" value="${esc(q.source)}" placeholder="例：期中试卷"></div></div>
+      <div class="field"><label for="qMyAnswer">我的答案 / 思路</label><textarea class="textarea" id="qMyAnswer" name="myAnswer" placeholder="当时是怎么想的？错在哪一步？">${esc(q.myAnswer)}</textarea></div>
+      <div class="field"><label for="qAnswer">正确答案</label><textarea class="textarea" id="qAnswer" name="answer" placeholder="正确答案或关键步骤">${esc(q.answer)}</textarea></div>
+    </div>
+  </div>
+  <div class="entry-more">
+    <button type="button" class="btn btn-ghost btn-sm" data-entry-action="toggle-optional" aria-controls="entryOptions">更多选项</button>
+    <span class="hint">解析、知识点、难度和标签等</span>
+  </div>
+  <div class="form-grid entry-optional" id="entryOptions">
+    <div class="form-col">
+      <div class="field"><label for="qAnalysis">解析 / 方法总结</label><textarea class="textarea" id="qAnalysis" name="analysis" placeholder="下次遇到同类题，先做什么？">${esc(q.analysis)}</textarea></div>
+      <div class="field-row entry-pair"><div class="field"><label for="qType">题型</label><select class="select input" id="qType" name="type">${options(TYPES, q.type || '其他')}</select></div><div class="field"><label for="qSource">来源</label><input class="input" id="qSource" name="source" value="${esc(q.source)}" placeholder="例：期中试卷"></div></div>
+      <div class="field"><label for="qTags">标签<span class="hint">逗号分隔，最多 8 个</span></label><input class="input" id="qTags" name="tags" value="${esc(q.tags.join(', '))}" placeholder="例：导数, 极值, 闭区间"></div>
+    </div>
+    <div class="form-col">
+      <div class="field"><label for="qTopic">章节 / 知识点</label><input class="input" id="qTopic" name="topic" value="${esc(q.topic)}" placeholder="例：导数与最值"></div>
       <div class="field"><label for="qItem">具体考题项目<span class="hint">这一知识点下具体怎么考</span></label><input class="input" id="qItem" name="item" value="${esc(q.item || '')}" list="itemSuggestions" placeholder="例：求极限 / 无穷小阶的比较 / 间断点类型判断"><datalist id="itemSuggestions"></datalist></div>
       <div class="field"><label>难度</label><div class="segmented">${[1, 2, 3, 4, 5].map((n) => `<input type="radio" id="diff${n}" name="difficulty" value="${n}" ${q.difficulty === n ? 'checked' : ''}><label for="diff${n}">${'★'.repeat(n)}</label>`).join('')}</div></div>
       <div class="field"><label>掌握状态</label><div class="segmented">${[['new', '未掌握'], ['review', '复习中'], ['mastered', '已掌握']].map(([k, l]) => `<input type="radio" id="st${k}" name="status" value="${k}" ${q.status === k ? 'checked' : ''}><label for="st${k}">${l}</label>`).join('')}</div></div>
-      <div class="field"><label for="qReason">错因 <span class="req">*</span></label><select class="select input" id="qReason" name="reason">${options(REASONS, q.reason || '概念不清')}</select></div>
-      <div class="field"><label for="qTags">标签<span class="hint">逗号分隔，最多 8 个</span></label><input class="input" id="qTags" name="tags" value="${esc(q.tags.join(', '))}" placeholder="例：导数, 极值, 闭区间"></div>
       <div class="field"><label>重点标记</label><button type="button" class="btn btn-ghost btn-sm ${state.formStarred ? 'is-on' : ''}" id="formStarBtn" data-action="toggle-form-star">${icon('star', 'icon-sm')}<span>${state.formStarred ? '已标为重点' : '标为重点'}</span></button><input type="hidden" name="starred" id="formStarred" value="${state.formStarred ? '1' : '0'}"></div>
-      <div class="form-note">图片会自动压缩到长边 1400px，保存在本地浏览器里。涉及隐私的姓名、学号请先打码。</div>
     </div>
-  </div></div><div class="modal-foot"><span class="muted" style="font-size:9.5px">带 <span class="text-accent">*</span> 为必填</span><div class="foot-right"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">${icon('check')}保存错题</button></div></div></form>`, false);
+  </div></div><div class="modal-foot"><div class="foot-right"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="submit" class="btn btn-primary">${icon('check')}保存错题</button></div></div></form>`, false);
   renderFormImages();
   bindForm(old);
 }
@@ -2861,6 +3245,8 @@ async function saveForm(old) {
   if (!String(d.question || '').trim() && !state.formImages.length) {
     error.textContent = '题干和图片至少填一个。';
     error.classList.add('show');
+    form.querySelector('.modal-body').scrollTop = 0;
+    $('#qQuestion').focus({ preventScroll: true });
     return;
   }
   const isNew = !old || !old.id;
@@ -3020,7 +3406,7 @@ async function star(id) {
 function exportJSON() {
   const data = { app: '错题拾遗', version: APP_VERSION, exportedAt: new Date().toISOString(), questions: state.questions, logs: state.logs, profile: typeof kyProfile === 'object' ? kyProfile : {}, profileUpdatedAt: safeGet('cuoti_ky_profile_ts_v1') || null };
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }), `错题拾遗-备份-${today()}.json`);
-  toast('备份已导出');
+  if (!window.CuotiExport) toast('备份已导出');
 }
 function exportCSV() {
   const H = ['学科', '章节', '知识点', '具体考题项目', '来源', '题型', '难度', '题干', '我的答案', '正确答案', '解析', '错因', '标签', '状态', '复习次数', '下次复习'];
@@ -3028,7 +3414,7 @@ function exportCSV() {
   const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = '\ufeff' + [H, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `错题拾遗-表格-${today()}.csv`);
-  toast('CSV 已导出');
+  if (!window.CuotiExport) toast('CSV 已导出');
 }
 function importFile(file) {
   if (!file) return;
@@ -3038,7 +3424,7 @@ function importFile(file) {
       const p = JSON.parse(String(r.result || ''));
       const list = Array.isArray(p) ? p : p.questions;
       if (!Array.isArray(list) || !list.length) throw new Error('no data');
-      const normalized = list.map(normalize);
+      const normalized = list.map(normalize).map(cloudAccount.incoming);
       const map = new Map(state.questions.map((q) => [q.id, q]));
       let added = 0;
       let updated = 0;
@@ -3080,7 +3466,7 @@ function printList(scope) {
   window.addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; }, { once: true });
 }
 async function clearAll() {
-  if (!confirm('确定清空全部错题和复习记录吗？建议先导出 JSON 备份。')) return;
+  if (!confirm(accountSession ? '确定清空当前账号的全部错题和复习记录吗？其他设备也将同步清空。建议先导出备份。' : '确定清空全部错题和复习记录吗？建议先导出 JSON 备份。')) return;
   try { await Store.clear(); state.questions = []; state.logs = []; saveLogs(); safeSet(LS_SEEDED, '1'); closeModal(); render(); toast('已清空'); }
   catch { toast('清空失败', 'error'); }
 }
@@ -3088,7 +3474,7 @@ async function restoreDemo() {
   if (!confirm('这会清空当前数据，并恢复一组示例错题。继续吗？')) return;
   try {
     await Store.clear();
-    state.questions = seedQuestions();
+    state.questions = seedQuestions().map(cloudAccount.incoming);
     state.logs = seedLogs(state.questions);
     await Store.bulk(state.questions);
     saveLogs(); safeSet(LS_SEEDED, '1'); closeModal(); render(); toast('示例数据已恢复');
@@ -3188,7 +3574,7 @@ async function init() {
     try { state.questions = (await withTimeout(Store.all(), 2200, '读取超时')).map(normalize); }
     catch { Store.mode = 'local'; state.questions = Store.local().map(normalize); }
     state.logs = loadLogs();
-    if (!state.questions.length && safeGet(LS_SEEDED) !== '1') {
+    if (!accountSession && !state.questions.length && safeGet(LS_SEEDED) !== '1') {
       state.questions = seedQuestions();
       state.logs = seedLogs(state.questions);
       try { await Store.bulk(state.questions); saveLogs(); safeSet(LS_SEEDED, '1'); } catch {}
@@ -3198,7 +3584,8 @@ async function init() {
     if (params.get('route') && ROUTES[params.get('route')]) state.route = params.get('route');
     render();
     window.__CUOTI_READY__ = true;
-    showBackupBanner();
+    if (accountSession) cloudAccount.auto();
+    else showBackupBanner();
     if (params.get('open') === 'add') openForm();
     if (params.get('open') === 'detail') openDetail(params.get('id') || state.questions[0]?.id);
     if (params.get('open') === 'review') startReview('due');
@@ -3537,10 +3924,10 @@ const gistRawBulk = Store.bulk.bind(Store);
 const gistRawSaveLogs = saveLogs;
 const gistRawSaveKyProfile = typeof saveKyProfile === 'function' ? saveKyProfile : null;
 
-function gistConfigured() { return Boolean(gistIdValue && gistTokenValue); }
+function gistConfigured() { return !accountSession && Boolean(gistIdValue && gistTokenValue); }
 function saveGistConfig() {
-  if (gistIdValue) safeSet(GIST_ID_KEY, gistIdValue); else localStorage.removeItem(GIST_ID_KEY);
-  if (gistTokenValue) safeSet(GIST_TOKEN_KEY, gistTokenValue); else localStorage.removeItem(GIST_TOKEN_KEY);
+  if (gistIdValue) safeSet(GIST_ID_KEY, gistIdValue); else appStorage.removeItem(GIST_ID_KEY);
+  if (gistTokenValue) safeSet(GIST_TOKEN_KEY, gistTokenValue); else appStorage.removeItem(GIST_TOKEN_KEY);
 }
 function saveGistMeta() { safeSet(GIST_META_KEY, JSON.stringify(gistMeta)); }
 
@@ -3609,7 +3996,7 @@ function mergeGist(local, remote) {
   const r = remote && typeof remote === 'object' ? remote : gistEmpty();
   // 新设备首次打开会自动生成 8 道示例题；如果云端已经有真实错题，
   // 不要把示例题混进云端。
-  if (hasRealQuestion(r) && (l.questions || []).some(isDemoQuestion)) {
+  if (!accountSession && hasRealQuestion(r) && (l.questions || []).some(isDemoQuestion)) {
     l = stripDemoQuestions(l);
   }
   const resetAt = gistLatest(l.resetAt, r.resetAt);
@@ -3721,7 +4108,9 @@ function canRenderGist() {
 
 async function applyGist(data, version, updatedAt) {
   const d = data && typeof data === 'object' ? data : gistEmpty();
-  state.questions = Array.isArray(d.questions) ? d.questions.map(normalize) : [];
+  const questions = Array.isArray(d.questions) ? d.questions.map(normalize) : [];
+  await gistRawBulk(questions, true);
+  state.questions = questions;
   state.logs = Array.isArray(d.logs) ? d.logs.slice(-1000) : [];
   gistMeta.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
   gistMeta.resetAt = d.resetAt || null;
@@ -3729,7 +4118,7 @@ async function applyGist(data, version, updatedAt) {
   gistMeta.updatedAt = updatedAt || null;
   gistMeta.lastSync = new Date().toISOString();
   saveGistMeta();
-  try { localStorage.setItem(LS_LOGS, JSON.stringify(state.logs.slice(-800))); } catch {}
+  try { appStorage.setItem(LS_LOGS, JSON.stringify(state.logs.slice(-800))); } catch {}
   if (d.profile && typeof d.profile === 'object' && d.profileUpdatedAt) {
     if (typeof kyProfile === 'object') {
       kyProfile = { ...kyProfile, ...d.profile };
@@ -3737,10 +4126,9 @@ async function applyGist(data, version, updatedAt) {
       safeSet(GIST_PROFILE_TS_KEY, d.profileUpdatedAt);
     }
   }
-  try { await gistRawBulk(state.questions); } catch (error) { console.warn('同步数据写本地失败', error); }
   updateNav();
   updateGistUI();
-  if (canRenderGist()) render();
+  if (canRenderGist() || $('.account-dialog')) render();
 }
 
 async function gistSync(manual = false) {
@@ -3801,6 +4189,7 @@ async function gistPull() {
 }
 
 function scheduleGist() {
+  if (accountSession) return cloudAccount.changed();
   if (!gistConfigured()) return;
   gistDirty = true;
   clearTimeout(gistTimer);
@@ -3816,6 +4205,7 @@ function gistStatusInfo() {
 }
 
 function updateGistUI() {
+  if (accountSession) return updateAccountUI();
   const info = gistStatusInfo();
   const box = $('#gistStatus');
   if (box) {
@@ -3830,11 +4220,12 @@ function updateGistUI() {
 }
 
 function gistCard() {
+  if (accountSession) return '';
   const info = gistStatusInfo();
   const configured = gistConfigured();
   return `<div class="card settings-card sync-card">
-    <h3>${icon('repeat')}个人同步（可选）</h3>
-    <p>只在你自己的电脑、平板之间同步。不配置时，数据仍然只存本机，不影响别人使用。</p>
+    <h3>${icon('repeat')}GitHub Gist 同步（旧版）</h3>
+    <p>仅供使用原有 Gist 的用户。登录网站账号后暂停本机 Gist 同步。</p>
     <div class="sync-status" id="gistStatus"><span class="sync-dot ${info.cls}"></span><strong>${info.label}</strong><span>${esc(info.text)}</span><span class="sync-when">${gistMeta.lastSync ? esc(fmtDateTime(gistMeta.lastSync)) : ''}</span></div>
     ${configured ? `
       <div class="setting-actions">
@@ -4754,7 +5145,7 @@ document.addEventListener('click', (event) => {
   if (action === 'site-advice') { event.preventDefault(); aiSiteAdvice(); }
   if (action === 'save-key') { event.preventDefault(); saveAIKey(); }
   if (action === 'test-key') { event.preventDefault(); testAIKey(); }
-  if (action === 'change-key') { event.preventDefault(); aiKeyValue = ''; localStorage.removeItem(AI_KEY); render(); }
+  if (action === 'change-key') { event.preventDefault(); aiKeyValue = ''; appStorage.removeItem(AI_KEY); render(); }
   if (action === 'use-bailian') {
     event.preventDefault();
     safeSet(AI_PROVIDER_KEY, 'bailian');
@@ -4821,9 +5212,9 @@ document.addEventListener('change', (event) => {
 
 const BACKUP_KEY = 'cuoti_last_backup_v1';
 const BACKUP_SNOOZE_KEY = 'cuoti_backup_snooze_v1';
-const SNAP_DB = 'cuoti_snapshot_db_v1';
+const SNAP_DB = accountPrefix + 'cuoti_snapshot_db_v1';
 const SNAP_STORE = 'snapshots';
-const FS_DB = 'cuoti_backup_fs_v1';
+const FS_DB = accountPrefix + 'cuoti_backup_fs_v1';
 const FS_STORE = 'handle';
 const SNAP_FALLBACK_KEY = 'cuoti_snapshot_fallback_v1';
 
@@ -4981,7 +5372,14 @@ async function restoreLatestSnapshot() {
   if (!confirm(`恢复 ${fmtDateTime(snap.at)} 的快照？\n当前未保存的修改会被覆盖，建议先导出当前数据。`)) return;
   try {
     const qs = Array.isArray(snap.questions) ? snap.questions.map(normalize) : [];
-    await Store.bulk(qs);
+    const now = new Date().toISOString();
+    if (accountSession) {
+      const ids = new Set(qs.map(q=>q.id));
+      for (const q of state.questions) if (!ids.has(q.id)) gistMeta.deleted[q.id] = now;
+      qs.forEach(q=>q.updatedAt = now);
+      saveGistMeta();
+    }
+    await gistRawBulk(qs, true);
     state.questions = qs;
     state.logs = Array.isArray(snap.logs) ? snap.logs : [];
     saveLogs();
@@ -5064,6 +5462,7 @@ function scheduleAutoBackup() {
 const baseExportJSONBackup = exportJSON;
 exportJSON = function () {
   baseExportJSONBackup();
+  if (window.CuotiExport?.postMessage) return;
   markBackup();
   toast('已导出备份，建议把文件放到网盘或发给自己');
 };
@@ -5087,16 +5486,16 @@ renderSettings = function () {
   return baseSettingsBackup().replace('<div class="settings-grid">', `<div class="settings-grid">${backupCard()}`);
 };
 
+function sameExample(q,sample) {
+  return sample && Object.keys(sample).every(key =>
+    ['createdAt', 'updatedAt', 'nextReview'].includes(key) || JSON.stringify(q[key]) === JSON.stringify(sample[key])
+  );
+}
 function showBackupBanner() {
   if ($('#backupBanner') || !state.questions.length) return;
   // 仅有初始示例时无需催促备份，手动备份仍然随时可用。
   const examples = new Map(seedQuestions().map(q => [q.id, q]));
-  if (state.questions.every(q => {
-    const sample = examples.get(q.id);
-    return sample && Object.keys(sample).every(key =>
-      ['createdAt', 'updatedAt', 'nextReview'].includes(key) || JSON.stringify(q[key]) === JSON.stringify(sample[key])
-    );
-  })) return;
+  if (state.questions.every(q => sameExample(q, examples.get(q.id)))) return;
   const days = backupDays();
   if (days !== null && days <= 7) return;
   if (safeGet(BACKUP_SNOOZE_KEY) === today()) return;
@@ -5224,6 +5623,7 @@ async function callVision(dataUrl) {
 }
 
 function visionNeedKey() {
+  if ($('#questionForm')) return toast('请先在设置 → 图片识题中配置百炼 Key', 'info');
   openModal(`<div class="modal-head"><div><div class="modal-kicker">IMAGE OCR</div><h2 class="modal-title">先配置图片识别</h2><p class="modal-sub">图片识别用阿里云百炼 Qwen-VL，和 DeepSeek 是两个不同的 Key。</p></div><button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div>
   <div class="modal-body"><div class="answer-block accent" style="margin-bottom:12px"><div class="answer-label">怎么获取</div><p class="answer-text">打开 bailian.console.aliyun.com → 开通百炼 → API-KEY → 创建 Key。新用户通常有免费额度。</p></div><div class="answer-block warn"><div class="answer-label">说明</div><p class="answer-text">不配置也能用其他功能；图片识别是可选的，按量计费。</p></div></div>
   <div class="modal-foot"><span></span><div class="foot-right"><button class="btn btn-ghost" data-action="close-modal">取消</button><button class="btn btn-primary" data-vision-action="go-settings">去设置</button></div></div>`, false);
@@ -5245,30 +5645,6 @@ function visionCard() {
 const baseSettingsVision = renderSettings;
 renderSettings = function () {
   return baseSettingsVision().replace('<div class="settings-grid">', `<div class="settings-grid">${visionCard()}`);
-};
-
-function injectOCRButton() {
-  const drop = $('#imageDropzone');
-  if (!drop || $('#ocrImageBtn')) return;
-  drop.insertAdjacentHTML('afterend', `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <button type="button" class="btn btn-ghost btn-sm" id="ocrImageBtn" data-vision-action="ocr">${icon('image', 'icon-sm')}识别图片文字</button>
-    <span class="hint">可从图片中提取题干</span>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
-    <input type="file" id="galleryInput" accept="image/*" multiple hidden>
-  </div>`);
-  const body = document.querySelector('#questionForm .modal-body');
-  if (body && !$('#liveCameraTopBtn')) {
-    body.insertAdjacentHTML('afterbegin', `<div style="margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn-primary btn-sm" id="liveCameraTopBtn" data-camera-action="live">${icon('image', 'icon-sm')}拍照录题</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-camera-action="gallery">${icon('image', 'icon-sm')}从相册选</button>
-      <span class="hint">拍完或选完都可以框选题目区域</span>
-    </div>`);
-  }
-}
-const baseOpenFormVision = openForm;
-openForm = function (id = null) {
-  baseOpenFormVision(id);
-  setTimeout(injectOCRButton, 30);
 };
 
 function stopLiveCamera() {
@@ -5564,17 +5940,19 @@ async function runOCR() {
   if (visionBusy) return;
   visionBusy = true;
   const btn = $('#ocrImageBtn');
+  const q = $('#qQuestion');
   const old = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = '识别中…'; }
   try {
     const text = await callVision(state.formImages[0]);
     if (!text) throw new Error('没有识别到文字，换一张清晰的图片试试');
-    const q = $('#qQuestion');
-    if (q && q.value.trim() && !confirm('题干已有内容，识别结果会覆盖它。继续吗？')) return;
-    if (q) q.value = text;
+    if (!q?.isConnected) return;
+    if (q.value.trim() && !confirm('题干已有内容，识别结果会覆盖它。继续吗？')) return;
+    q.value = text;
+    q.dispatchEvent(new Event('input', { bubbles: true }));
     toast('识别完成，请核对公式和选项');
   } catch (error) {
-    openModal(`<div class="modal-head"><div><div class="modal-kicker">IMAGE OCR</div><h2 class="modal-title">识别失败</h2><p class="modal-sub">${esc(error.message || '')}</p></div><button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon('x')}</button></div><div class="modal-body"><div class="answer-block warn"><p class="answer-text">检查百炼 Key、余额和图片清晰度；公式题建议识别后手动核对。</p></div></div><div class="modal-foot"><span></span><div class="foot-right"><button class="btn btn-primary" data-action="close-modal">知道了</button></div></div>`, false);
+    if (q?.isConnected) toast(error.message || '识别失败，请检查百炼 Key 和图片', 'error');
   } finally {
     visionBusy = false;
     if (btn) { btn.disabled = false; btn.innerHTML = old || '识别图片文字'; }
@@ -5617,7 +5995,7 @@ document.addEventListener('click', (event) => {
   if (action === 'change-key') {
     event.preventDefault();
     visionKeyValue = '';
-    localStorage.removeItem(VISION_KEY);
+    appStorage.removeItem(VISION_KEY);
     render();
   }
   if (action === 'go-settings') {
@@ -6073,35 +6451,38 @@ function updateBottomNav() {
   });
 }
 
-function settingsGroupOf(card) {
-  const t = card.querySelector('h3')?.textContent || '';
-  if (t.includes('配置向导')) return 0;
-  if (t.includes('图片识题') || t.includes('AI 错题教练')) return 1;
-  if (t.includes('个人同步') || t.includes('备份与恢复')) return 2;
-  if (t.includes('考研设置')) return 3;
-  if (t.includes('数据备份') || t.includes('示例与重置')) return 4;
-  if (t.includes('显示与安装')) return 5;
-  return 5;
-}
-
+let openSettingsGroup = '';
 function groupSettings() {
   const grid = document.querySelector('.settings-grid');
-  if (!grid || grid.dataset.grouped === '1') return;
-  const cards = [...grid.querySelectorAll(':scope > .settings-card')];
-  if (!cards.length) return;
-  const groups = ['开始', 'AI 工具', '同步与备份', '学习设置', '数据管理', '其他'];
-  const buckets = groups.map(() => []);
-  cards.forEach((c) => buckets[settingsGroupOf(c)].push(c));
-  grid.innerHTML = '';
-  buckets.forEach((list, i) => {
-    if (!list.length) return;
-    const title = document.createElement('div');
-    title.className = 'settings-group-title';
-    title.textContent = groups[i];
-    grid.appendChild(title);
-    list.forEach((c) => grid.appendChild(c));
-  });
+  if (!grid || grid.dataset.grouped) return;
+  const groups = [
+    ['备份与恢复','download',/数据备份|备份与恢复/],
+    ['考研设置','target',/考研设置/],
+    ['AI 与图片识题','spark',/AI |图片识题/],
+    ['显示与安装','grid',/显示与安装/],
+    ['高级设置','settings',/GitHub Gist|示例与重置|连接诊断/],
+    ['帮助与快捷键','help',/.*/]
+  ];
+  const cards = Array.from(grid.children);
+  grid.innerHTML = accountCard();
   grid.dataset.grouped = '1';
+  for (const [name, ic, match] of groups) {
+    const group = document.createElement('details');
+    group.className = 'setting-group';
+    group.innerHTML = `<summary>${icon(ic)}${name}${icon('chevron')}</summary>`;
+    for (const card of cards) {
+      if (!card.parentNode && match.test(card.querySelector('h3')?.textContent || '')) group.append(card);
+    }
+    if (group.children.length === 1) continue;
+    group.open = openSettingsGroup === name;
+    group.ontoggle = () => {
+      if (group.open) {
+        openSettingsGroup = name;
+        for (const other of grid.querySelectorAll('details.setting-group[open]')) if (other !== group) other.open = false;
+      } else if (openSettingsGroup === name) openSettingsGroup = '';
+    };
+    grid.append(group);
+  }
 }
 
 const baseRenderUI = render;
@@ -6114,14 +6495,6 @@ render = function () {
   });
 };
 
-/* 手机上先填学科/题型/错因，再写长题干，避免一直往下滚。 */
-function reorderFormForMobile() {
-  if (!window.matchMedia('(max-width: 640px)').matches) return;
-  const grid = document.querySelector('#questionForm .form-grid');
-  if (!grid) return;
-  const cols = [...grid.querySelectorAll(':scope > .form-col')];
-  if (cols.length === 2 && grid.firstElementChild === cols[0]) grid.insertBefore(cols[1], cols[0]);
-}
 const baseOpenFormUI = openForm;
 openForm = function (id = null) {
   baseOpenFormUI(id);
@@ -6357,6 +6730,7 @@ function b64urlDecode(s) {
 (function handlePairHash() {
   const raw = location.hash.replace(/^#/, '');
   if (!raw.startsWith('pair=')) return;
+  if (accountSession) { history.replaceState({}, '', location.pathname + location.search); return; }
   try {
     const data = JSON.parse(b64urlDecode(raw.slice(5)));
     if (!data || !data.id || !data.token) throw new Error('配对内容不完整');
@@ -6384,13 +6758,9 @@ function wizardStep(num, title, desc, ok, action, actionText) {
 }
 
 function wizardCard() {
-  const c = wizardConfigured();
-  return `<div class="card settings-card wizard-card"><h3>${icon('flag')}配置向导</h3><p>按顺序配置，已经完成的会显示绿色。全部可选，不配置也能记错题。</p>
-    ${wizardStep(1, 'AI 错题教练', c.ai ? '已配置 DeepSeek Key' : '分析错题、出相似题、AI 聊天', c.ai, 'go-ai', c.ai ? '查看' : '去配置')}
-    ${wizardStep(2, '个人同步', c.sync ? '已连接 Gist，可多设备同步' : '电脑/平板/手机共用一份错题', c.sync, 'go-sync', c.sync ? '查看' : '去配置')}
-    ${wizardStep(3, '备份', c.backup ? '已有导出或快照' : '防止清理浏览器后数据丢失', c.backup, 'go-backup', c.backup ? '查看' : '去备份')}
-    <div class="setting-actions"><button type="button" class="btn btn-primary" data-wizard-action="diagnose">${icon('check')}一键诊断</button><button type="button" class="btn btn-ghost" data-wizard-action="pair" ${c.sync ? '' : 'disabled'}>${icon('image')}手机扫码配对</button></div>
-    <div class="sync-install-tip">扫码配对会把 Gist ID 和 Token 编进二维码，只给自己的手机扫，不要截图发人。</div>
+  return `<div class="card settings-card wizard-card"><h3>${icon('check')}连接诊断</h3>
+    <div class="setting-actions"><button type="button" class="btn btn-ghost btn-sm" data-wizard-action="diagnose">检查连接与备份</button>
+    ${gistConfigured() ? '<button type="button" class="btn btn-ghost btn-sm" data-wizard-action="pair">Gist 配对</button>' : ''}</div>
   </div>`;
 }
 const baseSettingsWizard = renderSettings;
@@ -6401,7 +6771,7 @@ renderSettings = function () {
 function wizardScrollTo(title) {
   const cards = [...document.querySelectorAll('.settings-card')];
   const card = cards.find((c) => (c.querySelector('h3')?.textContent || '').includes(title));
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (card) { const group=card.closest('details'); if (group) group.open=true; card.scrollIntoView({ behavior:'smooth', block:'center' }); }
 }
 
 function wizCopy(text, msg) {
@@ -6451,7 +6821,9 @@ async function diagnose() {
   if (typeof aiConfigured === 'function' && aiConfigured()) add('DeepSeek', true, 'Key 已配置（未调用，避免扣费）');
   else add('DeepSeek', false, '未配置 Key');
 
-  if (typeof gistConfigured === 'function' && gistConfigured()) {
+  if (accountSession) {
+    add('账号同步', cloudAccount.status === '已同步', cloudAccount.status);
+  } else if (typeof gistConfigured === 'function' && gistConfigured()) {
     try {
       await gistApi('/gists/' + encodeURIComponent(safeGet('cuoti_gist_id_v1')));
       add('个人同步', true, 'Gist 可访问');
@@ -6612,14 +6984,12 @@ async function installApp() {
 
 function displayCard() {
   const standalone = isStandaloneApp();
-  const sync = typeof gistConfigured === 'function' && gistConfigured();
   return `<div class="card settings-card"><h3>${icon('grid')}显示与安装</h3><p>解决“每次打开上面都有网页”和“不同浏览器内容不一样”。</p>
     <div class="sync-status"><span class="sync-dot ${standalone ? 'on' : ''}"></span><strong>${standalone ? '独立应用窗口' : '浏览器标签页'}</strong><span>${standalone ? '没有地址栏' : '安装到桌面后不显示地址栏'}</span></div>
     <div class="setting-actions"><button type="button" class="btn btn-primary" data-display-action="desktop-fullscreen">${icon('eye')}桌面全屏</button><button type="button" class="btn btn-ghost" data-display-action="landscape">${icon('repeat')}横屏模式</button><button type="button" class="btn btn-ghost" data-display-action="fullscreen">普通全屏</button></div>
     <div class="setting-actions"><button type="button" class="btn btn-ghost" data-display-action="install">${icon('download')}安装到桌面</button><a class="btn btn-ghost" href="./使用说明.html" target="_blank" rel="noopener">${icon('book')}完整使用说明</a></div>
     <div class="field" style="margin-top:12px"><label for="densitySelect">界面密度</label><select class="select input" id="densitySelect"><option value="comfortable" ${safeGet(DENSITY_KEY) !== 'compact' ? 'selected' : ''}>舒适</option><option value="compact" ${safeGet(DENSITY_KEY) === 'compact' ? 'selected' : ''}>紧凑</option></select></div>
     <div class="sync-install-tip" id="viewportInfo" style="margin-top:8px"></div>
-    <div class="answer-block warn" style="margin-top:12px"><div class="answer-label">不同浏览器数据不一样？</div><p class="answer-text">数据默认只存在当前浏览器。要让 Edge、Chrome、平板显示同一份数据，需要在每个浏览器连接同一个 Gist。可以复制配对链接，在另一个浏览器打开。</p><button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" data-display-action="pair-link" ${sync ? '' : 'disabled'}>${icon('link')}复制配对链接</button></div>
   </div>`;
 }
 const baseSettingsDisplay = renderSettings;
@@ -6678,7 +7048,7 @@ let reviewTimerId = null;
 let reviewHintBusy = false;
 let reviewHints = {};
 let reviewAnswerImages = {};
-try { reviewAnswerImages = JSON.parse(localStorage.getItem(REVIEW_ANSWER_KEY) || '{}') || {}; } catch (e) { reviewAnswerImages = {}; }
+try { reviewAnswerImages = JSON.parse(appStorage.getItem(REVIEW_ANSWER_KEY) || '{}') || {}; } catch (e) { reviewAnswerImages = {}; }
 
 function reviewTimeText() {
   if (!reviewStartedAt) return '00:00';
@@ -6696,17 +7066,17 @@ function startReviewTimer() {
   reviewTimerId = setInterval(paint, 1000);
 }
 function saveReviewAnswerImages() {
-  try { localStorage.setItem(REVIEW_ANSWER_KEY, JSON.stringify(reviewAnswerImages)); } catch (e) {}
+  try { appStorage.setItem(REVIEW_ANSWER_KEY, JSON.stringify(reviewAnswerImages)); } catch (e) {}
 }
 function saveReviewSession() {
   if (!state.review) return;
   if (state.review.index >= state.review.total) {
-    try { localStorage.removeItem(REVIEW_SESSION_KEY); } catch (e) {}
+    try { appStorage.removeItem(REVIEW_SESSION_KEY); } catch (e) {}
     return;
   }
   const elapsed = reviewStartedAt ? Math.max(0, Math.floor((Date.now() - reviewStartedAt) / 1000)) : 0;
   try {
-    localStorage.setItem(REVIEW_SESSION_KEY, JSON.stringify({
+    appStorage.setItem(REVIEW_SESSION_KEY, JSON.stringify({
       queue: state.review.queue,
       index: state.review.index,
       results: state.review.results,
@@ -6718,7 +7088,7 @@ function saveReviewSession() {
 }
 function loadSavedReview() {
   let data = null;
-  try { data = JSON.parse(localStorage.getItem(REVIEW_SESSION_KEY) || 'null'); } catch (e) {}
+  try { data = JSON.parse(appStorage.getItem(REVIEW_SESSION_KEY) || 'null'); } catch (e) {}
   if (!data || !Array.isArray(data.queue) || !data.queue.length) return null;
   const valid = data.queue.filter((id) => state.questions.some((q) => q.id === id));
   if (!valid.length) { clearSavedReview(); return null; }
@@ -6733,7 +7103,7 @@ function loadSavedReview() {
   };
 }
 function clearSavedReview() {
-  try { localStorage.removeItem(REVIEW_SESSION_KEY); } catch (e) {}
+  try { appStorage.removeItem(REVIEW_SESSION_KEY); } catch (e) {}
 }
 function resumeSavedReview() {
   const data = loadSavedReview();
@@ -6789,14 +7159,22 @@ closeReview = function () {
   saveReviewSession();
   stopReviewTimer();
   reviewStartedAt = 0;
-  return baseCloseReviewV2();
+  baseCloseReviewV2();
+  if (accountSession) cloudAccount.auto();
 };
 
 function reviewAnswerPhotoHTML(q) {
-  const src = reviewAnswerImages[q.id] || '';
+  const src = q.reviewPhoto || reviewAnswerImages[q.id] || '';
   return `<div class="review-answer-photo">
-    <div class="review-answer-photo-head"><span>${icon('image', 'icon-sm')}我的作答照片</span><div><button type="button" class="btn btn-ghost btn-sm" data-review-action="answer-camera">${icon('image', 'icon-sm')}拍照作答</button><button type="button" class="btn btn-ghost btn-sm" data-review-action="answer-gallery">从相册选</button></div></div>
-    ${src ? `<div class="review-answer-photo-body"><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="我的作答照片"></a><button type="button" class="review-answer-remove" data-review-action="answer-remove">移除</button></div>` : '<div class="review-answer-photo-empty">没有作答照片。可以先拍照，再翻答案对照。</div>'}
+    <div class="review-photo-actions">
+      <button type="button" class="btn btn-primary" data-review-action="answer-camera">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+        ${src ? '重新拍照' : '拍照作答'}
+      </button>
+      <button type="button" class="btn btn-ghost" data-review-action="answer-gallery">${icon('image')}从相册选</button>
+    </div>
+    ${src ? `<button type="button" class="review-photo-preview" data-review-action="answer-zoom" aria-label="放大作答照片"><img src="${esc(src)}" alt="我的作答照片"></button>
+      <div class="review-photo-caption">我的作答 · 点击放大<button type="button" data-review-action="answer-remove">移除照片</button></div>` : ''}
   </div>`;
 }
 
@@ -6831,10 +7209,10 @@ renderReview = function () {
         <h2 class="review-v2-title">${esc(q.item || q.topic || '错题复习')}</h2>
         <p class="review-v2-q">${esc(q.question || '（图片错题，请查看图片）')}</p>
         ${q.images.length ? `<div class="review-images">${q.images.map((s, i) => `<img src="${esc(s)}" alt="题目图片 ${i + 1}" data-review-image="${i}">`).join('')}<span class="image-zoom-hint">点击图片放大查看</span></div>` : ''}
-        ${reviewAnswerPhotoHTML(q)}
+        ${r.revealed ? '' : reviewAnswerPhotoHTML(q)}
         ${reviewHintHTML(q)}
-        ${!r.revealed ? `<button class="reveal-btn" data-action="reveal">${icon('eye')}先自己想，点击显示答案与解析</button><div class="review-v2-wait">先在心里完整讲一遍：这题考什么？第一步做什么？</div>` : `<div class="review-answer">
-          <div class="detail-grid"><div class="answer-block warn"><div class="answer-label">${icon('edit', 'icon-sm')}我的答案 / 思路</div><p class="answer-text">${esc(q.myAnswer || '未填写')}</p></div><div class="answer-block accent"><div class="answer-label">${icon('check', 'icon-sm')}正确答案</div><p class="answer-text">${esc(q.answer || '未填写')}</p></div></div>
+        ${!r.revealed ? `<button class="reveal-btn" data-action="reveal">${icon('eye')}查看答案与解析</button>` : `<div class="review-answer">
+          <div class="detail-grid"><div class="answer-block warn"><div class="answer-label">${icon('edit', 'icon-sm')}我的答案 / 思路</div>${reviewAnswerPhotoHTML(q)}<p class="answer-text">${esc(q.myAnswer)}</p></div><div class="answer-block accent"><div class="answer-label">${icon('check', 'icon-sm')}正确答案</div><p class="answer-text">${esc(q.answer || '未填写')}</p></div></div>
           <div class="answer-block detail-analysis"><div class="answer-label">${icon('spark', 'icon-sm')}解析 / 方法总结</div><p class="answer-text">${esc(q.analysis || '暂无解析')}</p></div>
           <div class="review-v2-rate-label">这道题掌握得怎么样？</div>
           <div class="rating-grid">${Object.entries(RATING).map(([k, v], i) => `<button class="rating-btn ${v.cls}" data-action="rate" data-rating="${k}"><strong>${i + 1} · ${v.label}</strong><span>${v.hint}</span></button>`).join('')}</div>
@@ -6864,40 +7242,56 @@ rate = async function (rating) {
 };
 
 /* 我的作答：拍照 / 相册 */
+async function saveReviewPhoto(q, file) {
+  const session = state.review;
+  if (!q || currentReview()?.id !== q.id || session.saving) return;
+  session.saving = true;
+  try {
+    const cropped = file && await cropImageFile(file);
+    if (file && !cropped) return;
+    const reviewPhoto = cropped ? await compress(cropped) : '';
+    const current = state.questions.find(item => item.id === q.id);
+    if (!current) return;
+    const updated = { ...current, reviewPhoto, updatedAt: new Date().toISOString() };
+    await Store.put(updated);
+    const i = state.questions.findIndex(item => item.id === q.id);
+    if (i >= 0) state.questions[i] = updated;
+    if (reviewAnswerImages[q.id]) {
+      delete reviewAnswerImages[q.id];
+      saveReviewAnswerImages();
+    }
+    if (currentReview()?.id === q.id) $('.review-answer-photo').outerHTML = reviewAnswerPhotoHTML(updated);
+    toast(reviewPhoto ? '作答照片已保存' : '作答照片已移除');
+  } catch (error) {
+    toast(error.message || '作答照片保存失败，请重试', 'error');
+  } finally {
+    session.saving = false;
+  }
+}
+
 function pickReviewAnswerPhoto(camera = true) {
   const q = currentReview();
-  if (!q) return;
+  if (!q || state.review.saving) return;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
   if (camera) input.setAttribute('capture', 'environment');
-  input.addEventListener('change', async () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    try {
-      let f = file;
-      if (typeof cropImageFile === 'function') {
-        f = await cropImageFile(file);
-        if (!f) return;
-      }
-      const src = await compress(f);
-      reviewAnswerImages[q.id] = src;
-      saveReviewAnswerImages();
-      if (state.review && currentReview()?.id === q.id) renderReview();
-      toast('作答照片已保存');
-    } catch (error) {
-      toast(error.message || '作答照片保存失败', 'error');
-    }
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (file) saveReviewPhoto(q, file);
   });
   input.click();
 }
 
-function openReviewImageViewer(src) {
+function openReviewImageViewer(src, alt = '题目大图') {
   const overlay = document.createElement('div');
   overlay.className = 'review-image-viewer';
-  overlay.innerHTML = `<button type="button" class="review-image-close" aria-label="关闭">×</button><img src="${esc(src)}" alt="题目大图">`;
+  overlay.innerHTML = `<button type="button" class="review-image-close" aria-label="关闭">×</button><img src="${esc(src)}" alt="${esc(alt)}">`;
   document.body.appendChild(overlay);
-  const close = () => overlay.remove();
+  const close = () => {
+    document.removeEventListener('keydown', onKey, true);
+    overlay.remove();
+  };
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay || event.target.closest('.review-image-close')) close();
   });
@@ -6906,7 +7300,6 @@ function openReviewImageViewer(src) {
       event.preventDefault();
       event.stopPropagation();
       close();
-      document.removeEventListener('keydown', onKey, true);
     }
   };
   document.addEventListener('keydown', onKey, true);
@@ -6919,9 +7312,13 @@ document.addEventListener('click', (event) => {
   if (!action) return;
   if (action === 'answer-camera') { event.preventDefault(); pickReviewAnswerPhoto(true); return; }
   if (action === 'answer-gallery') { event.preventDefault(); pickReviewAnswerPhoto(false); return; }
+  if (action === 'answer-zoom') {
+    const img = $('.review-photo-preview img');
+    openReviewImageViewer(img.src, img.alt);
+    return;
+  }
   if (action === 'answer-remove') {
-    const q = currentReview();
-    if (q) { delete reviewAnswerImages[q.id]; saveReviewAnswerImages(); renderReview(); }
+    if (confirm('移除这道题的作答照片？')) saveReviewPhoto(currentReview(), null);
     return;
   }
   if (action === 'resume') { event.preventDefault(); resumeSavedReview(); return; }
@@ -7049,18 +7446,6 @@ let entryRestoring = false;
 
 function entryRoot() { return document.querySelector('#questionForm'); }
 
-function entryOptionalFields() {
-  const ids = ['qMyAnswer', 'qAnswer', 'qAnalysis', 'qType', 'qTopic', 'qSource', 'qItem', 'qTags'];
-  const fields = ids.map((id) => document.getElementById(id)?.closest('.field')).filter(Boolean);
-  entryRoot()?.querySelectorAll('.form-col:nth-child(2) .field').forEach((field) => {
-    const text = field.textContent || '';
-    if (/难度|掌握状态|重点标记|AI 识别知识点/.test(text)) fields.push(field);
-  });
-  const syllabusField = document.getElementById('sylChapter')?.closest('.field');
-  if (syllabusField) fields.push(syllabusField);
-  return [...new Set(fields)];
-}
-
 function entrySerialize() {
   const form = entryRoot();
   if (!form) return null;
@@ -7082,7 +7467,7 @@ function entrySaveDraft() {
     if (!data) return;
     const hasText = ['question', 'myAnswer', 'answer', 'analysis', 'topic', 'item', 'tags', 'source'].some((k) => String(data[k] || '').trim());
     if (!hasText && !(data.images || []).length && data.starred !== '1') return;
-    localStorage.setItem(ENTRY_DRAFT_KEY, JSON.stringify(data));
+    appStorage.setItem(ENTRY_DRAFT_KEY, JSON.stringify(data));
     const tip = document.querySelector('#entryDraftTip');
     if (tip) tip.textContent = '草稿已自动保存';
   } catch (e) {
@@ -7092,7 +7477,7 @@ function entrySaveDraft() {
       if (data) {
         delete data.images;
         const hasText = ['question', 'myAnswer', 'answer', 'analysis', 'topic', 'item', 'tags', 'source'].some((k) => String(data[k] || '').trim());
-        if (hasText || data.starred === '1') localStorage.setItem(ENTRY_DRAFT_KEY, JSON.stringify(data));
+        if (hasText || data.starred === '1') appStorage.setItem(ENTRY_DRAFT_KEY, JSON.stringify(data));
       }
     } catch (err) {}
   }
@@ -7147,7 +7532,7 @@ function entryApplyDraft(data) {
 
 function entryClearDraft() {
   clearTimeout(entryDraftTimer);
-  try { localStorage.removeItem(ENTRY_DRAFT_KEY); } catch (e) {}
+  try { appStorage.removeItem(ENTRY_DRAFT_KEY); } catch (e) {}
   const banner = document.querySelector('#entryDraftBanner');
   if (banner) banner.remove();
   const tip = document.querySelector('#entryDraftTip');
@@ -7196,8 +7581,7 @@ function entryBuildMathTools(textarea) {
   entryMathPreview(textarea);
 }
 
-function entryInsertLatex(code) {
-  const ta = document.activeElement && document.activeElement.matches('textarea') ? document.activeElement : null;
+function entryInsertLatex(code, ta) {
   if (!ta) return;
   const start = ta.selectionStart || 0;
   const end = ta.selectionEnd || 0;
@@ -7232,7 +7616,10 @@ function entrySetOptional(expanded) {
   root.classList.toggle('entry-simple', !expanded);
   root.classList.toggle('entry-expanded', expanded);
   const btn = root.querySelector('[data-entry-action="toggle-optional"]');
-  if (btn) btn.textContent = expanded ? '收起更多字段' : '展开答案 / 解析 / 更多字段';
+  if (btn) {
+    btn.textContent = expanded ? '收起选项' : '更多选项';
+    btn.setAttribute('aria-expanded', String(expanded));
+  }
 }
 
 function entryAiFill() {
@@ -7297,21 +7684,7 @@ function entrySetup(form) {
   form.dataset.entryReady = '1';
 
   const head = form.querySelector('.modal-body');
-  if (head && !head.querySelector('.entry-tools-bar')) {
-    head.insertAdjacentHTML('afterbegin', `<div class="entry-tools-bar">
-      <button type="button" class="btn btn-primary btn-sm" data-entry-action="ai-fill">${icon('spark', 'icon-sm')}AI 一键补全</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-entry-action="toggle-optional">展开答案 / 解析 / 更多字段</button>
-      <span class="hint" id="entryDraftTip">新录入会自动保存草稿</span>
-    </div>`);
-  }
-  if (head && !head.querySelector('#entryImageRef') && state.formImages.length) {
-    const toolbar = head.querySelector('.entry-tools-bar');
-    if (toolbar) toolbar.insertAdjacentHTML('afterend', '<div class="entry-image-ref" id="entryImageRef"></div>');
-    else head.insertAdjacentHTML('afterbegin', '<div class="entry-image-ref" id="entryImageRef"></div>');
-  }
-
-  entryOptionalFields().forEach((field) => field.classList.add('entry-optional'));
-  entrySetOptional(!id ? false : true);
+  entrySetOptional(Boolean(id));
 
   document.querySelectorAll('#questionForm textarea').forEach(entryBuildMathTools);
 
@@ -7322,7 +7695,7 @@ function entrySetup(form) {
 
   if (!id) {
     let draft = null;
-    try { draft = JSON.parse(localStorage.getItem(ENTRY_DRAFT_KEY) || 'null'); } catch (e) {}
+    try { draft = JSON.parse(appStorage.getItem(ENTRY_DRAFT_KEY) || 'null'); } catch (e) {}
     if (draft) {
       entryApplyDraft(draft);
       if (head && !head.querySelector('#entryDraftBanner')) {
@@ -7356,7 +7729,7 @@ document.addEventListener('click', (event) => {
   const latex = event.target.closest('[data-entry-latex]');
   if (latex) {
     event.preventDefault();
-    entryInsertLatex(latex.dataset.entryLatex);
+    entryInsertLatex(latex.dataset.entryLatex, latex.closest('.field')?.querySelector('textarea'));
   }
 });
 
@@ -7387,6 +7760,225 @@ document.addEventListener('focusin', (event) => {
   }, 260);
 });
 
+</script>
+<script>
+'use strict';
+
+const accountCloudIcon = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h-1a4.5 4.5 0 0 1-.7-8.95 7 7 0 0 1 13.5.75A4.15 4.15 0 0 1 18 18h-1M12 21V10m-4 4 4-4 4 4"/></svg>';
+let accountOperation = '';
+
+function accountCard() {
+  const name = cloudAccount.username;
+  return `<div class="card settings-card account-card">
+    <h3>${accountCloudIcon}账号与云同步</h3>
+    <p>${name ? `<strong>${esc(name)}</strong> · <span data-account-status>${esc(cloudAccount.status)}</span>` : '登录后，可在手机、平板和电脑间加密同步错题。游客题库仍保留在本机。'}</p>
+    <div class="setting-actions">
+      <button type="button" class="btn btn-primary" data-account-open>${name ? '管理账号' : '登录'}</button>
+      ${name ? '' : '<button type="button" class="btn btn-ghost" data-account-open="register">注册账号</button>'}
+    </div>
+  </div>`;
+}
+
+function updateAccountUI() {
+  const { username, status, detail, busy } = cloudAccount;
+  const top = $('#accountButton');
+  if (top) {
+    const label = username ? `${username} · ${status}，管理账号` : '登录或注册，开启云同步';
+    top.title = label;
+    top.setAttribute('aria-label', label);
+    top.querySelector('span').textContent = username ? '账号' : '登录';
+    if (username) top.dataset.state = status;
+    else delete top.dataset.state;
+  }
+  const side = $('.sidebar-meta span:last-child');
+  if (side && username) side.textContent = '云端同步 · ' + status;
+  document.querySelectorAll('[data-account-status]').forEach(el => { el.textContent = status; });
+  const dialog = $('.account-dialog');
+  if (!dialog) return;
+  if (status === '登录已过期' && $('.account-panel') && !accountOperation && !busy) {
+    openAccount();
+    return;
+  }
+  const desc = $('#accountDetail');
+  if (desc) {
+    desc.textContent = detail || '';
+    desc.hidden = !detail;
+  }
+  const waiting = Boolean(accountOperation || busy);
+  dialog.setAttribute('aria-busy', String(waiting));
+  dialog.querySelectorAll('input,button:not([data-account-close])').forEach(el => {
+    el.disabled = waiting || Boolean(el.closest('[hidden]'));
+  });
+  const submit = $('#accountSubmit');
+  if (submit) submit.textContent = accountOperation || ($('#accountForm').dataset.mode === 'register' ? '注册并登录' : '登录');
+  dialog.querySelectorAll('[data-account-action]').forEach(button => {
+    const action = button.dataset.accountAction;
+    const pending = { sync: '正在同步…', import: '正在导入…', logout: '正在退出…' }[action];
+    const label = button.querySelector('span');
+    if (!label) return;
+    if (!label.dataset.idle) label.dataset.idle = label.textContent;
+    label.textContent = pending === accountOperation || (action === 'sync' && busy && !accountOperation) ? pending : label.dataset.idle;
+  });
+}
+
+function openAccount(register = false) {
+  const { username, status } = cloudAccount;
+  const expired = username && status === '登录已过期';
+  const signedIn = username && !expired;
+  const opener = document.activeElement;
+  openModal(`<div class="modal-head">
+    <h2 class="modal-title" id="accountTitle">${accountCloudIcon}账号与云同步</h2>
+    <button type="button" class="icon-btn" data-account-close aria-label="关闭">${icon('x')}</button>
+  </div>
+  <div class="modal-body">
+    ${signedIn ? `<div class="account-panel">
+      <div class="account-summary" role="status">
+        <strong>${esc(username)}</strong><span data-account-status></span><p id="accountDetail"></p>
+      </div>
+      <button type="button" class="btn btn-primary" data-account-action="sync"><span>立即同步</span></button>
+      <button type="button" class="btn btn-ghost" data-account-action="import">${icon('upload')}<span>从本机导入错题</span></button>
+      <p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 12 MB。</p>
+      <p id="accountMessage" role="alert" hidden></p>
+      <button type="button" class="btn btn-ghost" data-account-action="logout"><span>退出登录，返回本机题库</span></button>
+    </div>` : `<form id="accountForm" method="post" novalidate>
+      ${expired ? '<p class="account-warning">登录已过期，请重新输入密码。</p>' :
+        '<div class="account-tabs" role="group" aria-label="账号操作"><button type="button" data-account-mode="login">登录</button><button type="button" data-account-mode="register">注册</button></div>'}
+      <div class="field">
+        <label for="accountName">用户名</label>
+        <input class="input" id="accountName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required
+          ${expired ? `value="${esc(username)}" readonly` : 'aria-describedby="accountFormat"'}>
+        ${expired ? '' : '<small id="accountFormat">3–32 个汉字、英文字母、数字、下划线或短横线，英文不区分大小写。</small>'}
+      </div>
+      <div class="field">
+        <label for="accountPassword">密码</label>
+        <div class="account-password">
+          <input class="input" type="password" id="accountPassword" name="password" placeholder="10–128 个字符" autocomplete="current-password" required>
+          <button type="button" id="accountReveal" aria-label="显示密码">显示</button>
+        </div>
+      </div>
+      <div class="field" id="accountRepeat" hidden>
+        <label for="accountConfirm">确认密码</label>
+        <input class="input" type="password" id="accountConfirm" name="confirm" autocomplete="new-password" required>
+        <small class="account-warning">密码无法找回，请妥善保管。每个账号可同步 12 MB 题库。</small>
+      </div>
+      <p id="accountMessage" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary" id="accountSubmit">登录</button>
+      ${expired ? '<button type="button" class="btn btn-ghost" data-account-action="logout">退出登录，返回本机题库</button>' : ''}
+    </form>`}
+    <p class="account-footnote">错题会加密同步，API 密钥不同步。${signedIn || expired ? '' : '游客题库留在本机，登录后可手动导入。'}</p>
+  </div>`, true);
+  const dialog = $('#accountTitle').closest('.modal');
+  dialog.classList.add('account-dialog');
+  dialog.setAttribute('aria-labelledby', 'accountTitle');
+  const form = $('#accountForm');
+  const message = $('#accountMessage');
+  const name = $('#accountName');
+  const password = $('#accountPassword');
+  const repeat = $('#accountConfirm');
+
+  function report(text, field, success = false) {
+    message.textContent = text;
+    message.className = success ? 'account-success' : 'account-error';
+    message.hidden = !text;
+    dialog.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    if (field) {
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
+    if (text) message.scrollIntoView({ block: 'nearest' });
+  }
+  function mode(create) {
+    form.dataset.mode = create ? 'register' : 'login';
+    form.querySelectorAll('[data-account-mode]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.accountMode === form.dataset.mode)));
+    password.autocomplete = create ? 'new-password' : 'current-password';
+    $('#accountRepeat').hidden = !create;
+    repeat.value = '';
+    report('');
+    updateAccountUI();
+  }
+  async function perform(label, task, notice) {
+    if (accountOperation || cloudAccount.busy) return;
+    report('');
+    accountOperation = label;
+    updateAccountUI();
+    try {
+      const result = await task();
+      if (notice) report(typeof result === 'string' && result ? result : notice, null, true);
+    } catch (error) {
+      report(error.message || '操作失败，请稍后再试。');
+    } finally {
+      accountOperation = '';
+      updateAccountUI();
+    }
+  }
+  if (form) {
+    mode(register && !expired);
+    form.addEventListener('input', () => report(''));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const create = form.dataset.mode === 'register';
+      const user = name.value.trim();
+      const pass = password.value;
+      if (!/^[\p{Script=Han}A-Za-z0-9_-]{3,32}$/u.test(user)) return report('请输入符合格式的用户名。', name);
+      if ([...pass].length < 10 || [...pass].length > 128) return report('密码应为 10–128 个字符。', password);
+      if (create && pass !== repeat.value) return report('两次输入的密码不一致。', repeat);
+      perform(create ? '正在注册…' : '正在登录…', () => cloudAccount.login(user, pass, create));
+    });
+    $('#accountReveal').addEventListener('click', e => {
+      const reveal = password.type === 'password';
+      repeat.type = password.type = reveal ? 'text' : 'password';
+      e.currentTarget.textContent = reveal ? '隐藏' : '显示';
+      e.currentTarget.setAttribute('aria-label', reveal ? '隐藏密码' : '显示密码');
+    });
+  } else updateAccountUI();
+
+  dialog.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.accountMode) mode(btn.dataset.accountMode === 'register');
+    const action = btn.dataset.accountAction;
+    if (action === 'sync') perform('正在同步…', () => cloudAccount.sync(), '已完成同步。');
+    if (action === 'import' && confirm(`将本机游客题库导入“${username}”并加密同步？未修改的示例题将跳过，本机原题库会保留。`)) {
+      perform('正在导入…', () => cloudAccount.importLocal(), '本机导入已完成。');
+    }
+    if (action === 'logout') {
+      if (cloudAccount.status !== '已同步' && !confirm('当前尚未确认同步完成。退出后，未同步的修改可能丢失。仍要退出并返回本机题库吗？')) return;
+      perform('正在退出…', () => cloudAccount.logout());
+    }
+  });
+  function dismiss() {
+    closeModal();
+    opener?.focus();
+  }
+  dialog.parentElement.addEventListener('click', e => {
+    if (e.target === e.currentTarget || e.target.closest('[data-account-close]')) {
+      e.stopPropagation();
+      dismiss();
+    }
+  });
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); dismiss(); }
+    if (e.key !== 'Tab') return;
+    const items = [...dialog.querySelectorAll('button:enabled, input:enabled')].filter(el => el.offsetWidth);
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+    if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+  });
+  const initial = expired ? password : signedIn ? $('[data-account-action="sync"]') : name;
+  (initial.disabled || matchMedia('(pointer:coarse)').matches ? $('[data-account-close]') : initial).focus({preventScroll:true});
+}
+
+document.addEventListener('click', e => {
+  const trigger = e.target.closest('[data-account-open]');
+  if (!trigger) return;
+  e.preventDefault();
+  openAccount(trigger.dataset.accountOpen === 'register');
+});
+document.addEventListener('DOMContentLoaded', () => {
+  $('.topbar-right .more-tools').insertAdjacentHTML('beforebegin',
+    `<button type="button" id="accountButton" class="btn btn-ghost" data-account-open aria-haspopup="dialog">${accountCloudIcon}<span>登录</span></button>`);
+  updateAccountUI();
+});
 </script>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {

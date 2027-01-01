@@ -10,8 +10,8 @@ android {
         applicationId 'com.cuoti.app'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '2.0'
+        versionCode 3
+        versionName '2.2'
     }
 
     compileOptions {
@@ -28,3 +28,20 @@ android {
         }
     }
 }
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+
+// 从同一份网页生成离线副本，避免单独维护 APK 页面。
+def website = layout.buildDirectory.dir('generated/website')
+def bundleWebsite = tasks.register('bundleWebsite', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html', '使用说明.html', 'landscape.webp', 'favicon.svg',
+            'icons/*.png', '*.webmanifest', '*.css', '*.js'
+    }
+    into website
+}
+android.sourceSets.main.assets.srcDir(website)
+tasks.named('preBuild').configure { dependsOn bundleWebsite }
