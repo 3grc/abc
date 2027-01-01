@@ -152,7 +152,13 @@ public class MainActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(webView, "CuotiExport", Collections.singleton(ORIGIN),
                     (view, message, origin, mainFrame, reply) -> {
-                        if (mainFrame && isAppPage()) chooseExportFile(message.getData());
+                        if (!mainFrame || !isAppPage()) return;
+                        if ("PRINT_PDF".equals(message.getData())) {
+                            android.print.PrintManager manager = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
+                            if (manager != null) manager.print("错题拾遗", view.createPrintDocumentAdapter("错题拾遗"),
+                                    new android.print.PrintAttributes.Builder().setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build());
+                            else showMessage("本机未提供打印服务，请用浏览器导出 PDF");
+                        } else chooseExportFile(message.getData());
                     });
         }
         webView.loadUrl(START_URL);

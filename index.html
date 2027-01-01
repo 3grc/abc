@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172522">
-  <meta name="description" content="错题拾遗 3.0：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
-  <title>错题拾遗 · 3.0</title>
+  <meta name="description" content="错题拾遗 4.0：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
+  <title>错题拾遗 · 4.0</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -2273,6 +2273,9 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 
 .field:has(#qSubject) {position:relative}
 .subject-add {border:none;background:transparent;cursor:pointer;position:absolute;right:0;top:0;color:#16634d;font-size:12px;padding:0 2px}
+.study-shortcuts {flex-wrap:wrap}
+@media(max-width:1050px){.study-shortcuts .study-tools{flex-basis:100%}.study-shortcuts>.btn{padding:0 6px;font-size:12px}}
+@media print {body>*:not(#printArea){display:none!important}body,html{overflow:visible!important;height:auto!important}#printArea{position:static!important} @page{size:A4;margin:10mm}}
 </style>
 </head>
 <body>
@@ -2467,7 +2470,7 @@ const cloudAccount = (() => {
     for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
     return bytes;
   }
-  async function login(username, password, register = false) {
+  async function credentials(username, password) {
     const name = username.trim().toLowerCase();
     if (!/^[a-z0-9_\u4e00-\u9fff-]{3,32}$/.test(name)) fail('请使用 3–32 个汉字、英文、数字、下划线或短横线。');
     if ([...password].length < 10 || [...password].length > 128) fail('密码应为 10–128 个字符。');
@@ -2478,9 +2481,42 @@ const cloudAccount = (() => {
       name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:encoder.encode('cuoti-sync/v1/'+name)
     },source,512));
     const proof = Array.from(bits.subarray(0,32), n => n.toString(16).padStart(2,'0')).join('');
-    const data = await call(register ? 'register' : 'login', {name,proof});
+    return {name,proof,key:encode(bits.subarray(32))};
+  }
+  async function wrapping(key,box,secret) {
+    const aes=await crypto.subtle.importKey('raw',decode(key),'AES-GCM',false,['encrypt','decrypt']);
+    if(box) {
+      const bytes=decode(box);
+      return encode(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},aes,bytes.slice(12))));
+    }
+    const iv=crypto.getRandomValues(new Uint8Array(12)), bytes=new Uint8Array(60);
+    bytes.set(iv);
+    bytes.set(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,decode(secret))),12);
+    return encode(bytes);
+  }
+  async function setupRecovery(password) {
+    const {name,proof}=await credentials(session.name,password);
+    const code=encode(crypto.getRandomValues(new Uint8Array(24)));
+    const next=await credentials(name,code);
+    const box=await wrapping(next.key,null,session.key);
+    await call('backup',{name,proof,next:next.proof,box});
+    return code;
+  }
+  async function recover(username,code,password) {
+    const next=await credentials(username,password);
+    const {name,key,proof}=await credentials(username,code.trim());
+    const result=await call('recover',{name,proof});
+    const raw=await wrapping(key,result.wrapped);
+    const box=await wrapping(next.key,null,raw);
+    await call('reset',{name,proof,next:next.proof,box});
+    await login(name,password);
+  }
+  async function login(username,password,register=false) {
+    const {name,proof,key}=await credentials(username,password);
+    const data = await call(register ? 'register' : 'login', {name,proof,supportsWrap:true});
     if (!data.id || !data.token || data.name !== name) fail('登录响应无效，请重试。');
-    localStorage.setItem(SESSION_KEY,JSON.stringify({...data,key:encode(bits.subarray(32))}));
+    const secret=data.wrapped?await wrapping(key,data.wrapped):key;
+    localStorage.setItem(SESSION_KEY,JSON.stringify({name,id:data.id,token:data.token,key:secret}));
     switching = true;
     location.reload();
   }
@@ -2518,6 +2554,11 @@ const cloudAccount = (() => {
   function combine(local, cloud) {
     const merged = mergeGist(local,cloud);
     const ids = new Set(merged.questions.filter(q=>!q.discardedAt).map(q => q.id));
+    merged.questions=merged.questions.map(q=>{
+      if (q.archive?.length || q.discardedAt) return q;
+      const archive=merged.logs.filter(l=>l.qid===q.id && (!merged.resetAt || l.at>merged.resetAt));
+      return archive.length?{...q,archive}:q;
+    });
     merged.logs = merged.logs.filter(l => ids.has(l.qid) && (!merged.resetAt || l.at > merged.resetAt)).slice(-800);
     return merged;
   }
@@ -2675,7 +2716,7 @@ const cloudAccount = (() => {
     document.addEventListener('visibilitychange',()=>{ if (!document.hidden) auto(); });
     setInterval(()=>{ if (!document.hidden) auto(); },30000);
   }
-  return { login,logout,importLocal,sync,auto,changed,incoming,
+  return { login,logout,setupRecovery,recover,importLocal,sync,auto,changed,incoming,
     sessions: async revoke => {
       const data=await call(revoke?'revoke':'devices',{token:session.token});
       return revoke ? '已退出其他登录。离线设备联网后将不能再同步。' : '有效登录共 '+data.count+' 个，含当前登录。';
@@ -2683,7 +2724,7 @@ const cloudAccount = (() => {
     username:session?.name || '', get status(){return status;}, get detail(){return detail;}, get busy(){return Boolean(running);} };
 })();
 
-const APP_VERSION = '3.0';
+const APP_VERSION = '4.0';
 const DB_NAME = accountPrefix + 'cuoti_shiyi_db';
 const STORE = 'questions';
 const LS_QUESTIONS = 'cuoti_shiyi_questions_v1';
@@ -2891,6 +2932,8 @@ function normalize(raw = {}) {
     photoAt: typeof raw.photoAt === 'string' ? raw.photoAt : '',
     reviewPhoto: typeof raw.reviewPhoto === 'string' && raw.reviewPhoto.startsWith('data:image/') ? raw.reviewPhoto : '',
     starred: Boolean(raw.starred),
+    archive: Array.isArray(raw.archive)?raw.archive:[],
+    ink: raw.ink && typeof raw.ink==='object'?raw.ink:{},
     parentId: String(raw.parentId||''),
     discardedAt: raw.discardedAt || '',
     pastLogs: Array.isArray(raw.pastLogs) ? raw.pastLogs : [],
@@ -3107,7 +3150,7 @@ function renderQuestions() {
     <div class="search-box">${icon('search')}<input id="searchInput" aria-label="搜索错题" type="search" value="${esc(state.filters.search)}" placeholder="搜索题干、知识点、标签…" autocomplete="off"></div>
     <select class="select" id="subjectFilter" aria-label="筛选科目"><option value="all">全部科目</option>${SUBJECTS.map((s) => `<option value="${esc(s)}" ${state.filters.subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
     <select class="select" id="sortFilter" aria-label="排序方式"><option value="updated" ${state.filters.sort === 'updated' ? 'selected' : ''}>最近更新</option><option value="due" ${state.filters.sort === 'due' ? 'selected' : ''}>最近要复习</option><option value="difficulty" ${state.filters.sort === 'difficulty' ? 'selected' : ''}>难度从高到低</option><option value="created" ${state.filters.sort === 'created' ? 'selected' : ''}>最近添加</option><option value="subject" ${state.filters.sort === 'subject' ? 'selected' : ''}>按学科</option></select>
-    <button class="btn btn-ghost" data-action="print" data-scope="filtered" aria-label="打印当前列表" title="打印当前列表">${icon('print')}<span>打印</span></button>
+    <button class="btn btn-ghost" data-action="print" data-scope="filtered" aria-label="导出 PDF" title="导出 PDF">${icon('print')}<span>打印</span></button>
   </div>
   ${state.filters.weak ? `<button class="chip active weak-chip" data-weak="">薄弱知识点 · ${esc(state.filters.weak)} ${icon('x','icon-sm')}</button>` : ''}
   ${statusTabs()}
@@ -3420,21 +3463,132 @@ async function saveForm(old) {
 }
 
 /* ---------------- detail ---------------- */
+function recoveryPanel(setup) {
+  const d=studyDialog(setup?'生成恢复码':'找回账号',`<form class="branch-form">
+  ${setup?'<p>请输入当前密码。生成后旧恢复码立即失效，请将新码离线保存，勿发给他人。</p>':
+    '<p>需要此前生成的恢复码。成功后旧密码和恢复码失效，其他设备需重新登录。</p><label>用户名<input name="user" class="input" required></label><label>恢复码<input name="code" class="input" autocomplete="off" required></label>'}
+  <label>${setup?'当前密码':'新密码'}<input name="pass" type="password" class="input" autocomplete="${setup?'current-password':'new-password'}" required></label>
+  ${setup?'':'<label>确认新密码<input class="input" name="again" type="password" required></label>'}
+  <button class="btn btn-primary">${setup?'生成恢复码':'重设密码并登录'}</button><small role="alert"></small></form>`);
+  const form=d.querySelector('form');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const values=Object.fromEntries(new FormData(form));
+    form.querySelector('button').disabled=true;
+    try {
+      if(setup) {
+        const code=await cloudAccount.setupRecovery(values.pass);
+        form.innerHTML=`<p>仅显示一次，请立即保存。持有此码的人可以重设密码。</p><input class="input" readonly value="${esc(code)}">`;
+        form.querySelector('input').select();
+      } else {
+        if(values.pass!==values.again) throw Error('两次密码不一致');
+        await cloudAccount.recover(values.user,values.code,values.pass);
+      }
+    } catch(error) {
+      form.querySelector('small').textContent=error.code===401?'用户名、密码或恢复码有误':error.message;
+      form.querySelector('button').disabled=false;
+    }
+  };
+}
+function spacePanel() {
+  const bytes=value=>new Blob([JSON.stringify(value)]).size;
+  const mb=value=>(bytes(value)/1048576).toFixed(2)+' MB';
+  const data=collectGist();
+  const dialog=studyDialog('题库空间',`<p>当前题库估算 ${mb(data)} · 同步上限 24 MB</p>
+    <progress max="25165792" value="${bytes(data)}" style="width:100%"></progress>
+    <p>回收站 ${mb(state.trash)} · 可编辑笔迹 ${mb(state.questions.map(q=>q.ink))}</p>
+    <button class="btn btn-ghost" id="goTrash">管理回收站</button><p>占用最多的题目，点开可清理历史照片或编辑题图。</p>
+    ${state.questions.map(q=>({q,size:bytes(q)})).sort((a,b)=>b.size-a.size).slice(0,10).map(({q})=>`<button class="map-leaf" style="width:100%" data-space="${esc(q.id)}">${esc(titleOf(q))} · ${mb(q)}</button>`).join('')}`);
+  dialog.onclick=e=>{
+    if(e.target.id==='goTrash'){dialog.close();openTrash();}
+    if(e.target.dataset.space){dialog.close();openDetail(e.target.dataset.space);}
+  };
+}
+function evidence(q) {
+  const history=new Map((q.archive||[]).map(l=>[l.id||l,l]));
+  for(const log of state.logs) if(log.qid===q.id) history.set(log.id||log,log);
+  return [...history.values()].sort((a,b)=>String(a.at||a.date).localeCompare(String(b.at||b.date)));
+}
+function planPanel() {
+  const d=studyDialog('考研每日计划',`<div class="mindmap-toolbar"><label>初试日期<input id="planDate" type="date" class="input" value="${esc(kyProfile.examDate)}"></label>
+    <label>每天最多<input type="number" min="1" max="100" id="planLimit" class="input" value="${Number(safeGet('planLimit'))||15}">题</label></div>
+    <div id="todayPlan"></div><button class="btn btn-primary" id="beginPlan">保存计划并开始</button>`);
+  const date=$('#planDate'),limit=$('#planLimit'),start=$('#beginPlan');
+  let queue=[];
+  function refresh() {
+    const now=today(), days=diffDays(now,date.value);
+    const done=new Set(state.logs.filter(l=>l.date===now).map(l=>l.qid));
+    const cap=clamp(Math.floor(Number(limit.value)||15),1,100);
+    const work=smartQueue().filter(row=>!done.has(row.target.id));
+    const need=work.filter(row=>row.due).length;
+    const size=Math.max(need,Math.ceil(work.length/Math.max(1,days||1)));
+    queue=work.slice(0,Math.max(0,Math.min(cap-done.size,size)));
+    $('#todayPlan').innerHTML=`<p>${days>=0?'距初试 '+days+' 天':'请更新初试日期'} · 今日已练 ${done.size} 题，计划再练 ${queue.length} 题</p>
+      ${queue.map(({target,reason})=>`<div class="map-leaf"><div>${esc(titleOf(target))}<small>${esc(target.subject)} · ${reason}</small></div></div>`).join('')}`;
+    start.textContent=queue.length?'保存并开始独立重做':'保存计划';
+    start.disabled=!(days>=0);
+  }
+  date.oninput=limit.oninput=refresh;
+  start.onclick=()=>{
+    kyProfile.examDate=date.value;saveKyProfile();safeSet('planLimit',String(clamp(Math.floor(Number(limit.value)||15),1,100)));
+    d.close();
+    if(queue.length) startReviewWithIds(queue.map(r=>r.target.id),true);
+    else render();
+  };
+  refresh();
+}
+function pdfPanel(scope) {
+  const list=scope==='all'?state.questions:filtered();
+  if(!list.length) return toast('没有可导出的题目');
+  const d=studyDialog('导出 PDF 错题集',`<form class="branch-form"><label>标题<input class="input" name="title" value="错题拾遗 · ${today()}"></label>
+    <label>每页题数<select name="count" class="select"><option>1</option><option selected>2</option><option>4</option></select></label>
+    <label>答题留白<select name="gap" class="select"><option value="0">不留白</option><option value="30" selected>3 厘米</option><option value="60">6 厘米</option></select></label>
+    <label><input type="checkbox" name="answers"> 末尾附答案和解析</label><p>共 ${list.length} 题。长题可能自动分页。请在系统打印窗口选择保存为 PDF。</p>
+    <button class="btn btn-primary">打印或保存 PDF</button></form>`);
+  d.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const opts=Object.fromEntries(new FormData(e.target));
+    const area=$('#printArea');
+    const pages=[];
+    for(let i=0;i<list.length;i+=Number(opts.count)){
+      pages.push(`<section class="print-page"><h2>${esc(opts.title)}</h2>${list.slice(i,i+Number(opts.count)).map((q,j)=>`<div class="print-q" style="padding-bottom:${opts.gap}mm"><h3>${i+j+1}. ${esc(q.subject)} · ${esc(q.topic)}</h3>${br(q.question)}${q.images.map(src=>`<img style="display:block;max-width:100%;max-height:65mm" src="${esc(src)}">`).join('')}</div>`).join('')}</section>`);
+    }
+    if(opts.answers) pages.push(`<section class="print-page"><h2>答案与解析</h2>${list.map((q,i)=>`<p>${i+1}. ${br(q.answer||'未填写')}<br>${br(q.analysis)}</p>`).join('')}</section>`);
+    area.innerHTML=pages.join('');
+    await Promise.all([...area.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
+    d.close();
+    if(window.CuotiExport?.postMessage) window.CuotiExport.postMessage('PRINT_PDF');
+    else window.print();
+  };
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#dailyPlan')) planPanel();
+  if(e.target.closest('#manageSpace')) spacePanel();
+  const recovery=e.target.closest('[data-recovery]');
+  if(recovery) recoveryPanel(recovery.dataset.recovery==='setup');
+});
+
 function progressFor(q) {
   const children=state.questions.filter(v=>v.parentId===q.id);
   const linked=new Set(children.map(v=>v.id));
-  let stage=0, day='';
-  for (const log of state.logs) {
+  let stage=0, day='',graduated='',step=0;
+  const marks=[7,15,30];
+  const records=[q,...children].flatMap(evidence).sort((a,b)=>String(a.at||a.date).localeCompare(String(b.at||b.date)));
+  for (const log of records) {
     if (log.qid!==q.id && !linked.has(log.qid)) continue;
-    if (['hard','again'].includes(log.rating)) { stage=0; day=''; continue; }
+    if (['hard','again'].includes(log.rating)) { stage=0; day=''; graduated='';step=0;continue; }
     if (!log.blind || !['good','easy'].includes(log.rating)) continue;
     if (stage===0 && log.qid===q.id) stage=1;
     else if (stage===1 && linked.has(log.qid)) { stage=2; day=log.date; }
-    else if (stage===2 && log.qid===q.id && log.date>day) stage=3;
+    else if (stage===2 && log.qid===q.id && log.date>day) {stage=3;graduated=log.date;}
+    else if (stage===3 && log.qid===q.id && step<marks.length && log.date>=addDays(graduated,marks[step]) && log.date>day) {
+      day=log.date;step++;
+    }
   }
-  return {stage,day,variant:children[0],label:['独立做原题','通过变式题','隔天抽查','已毕业'][stage]};
+  const retest=graduated && step<3 ? [addDays(graduated,marks[step]),addDays(day,1)].sort().pop() : '';
+  return {stage,day,graduated,retest,step,variant:children[0],label:['独立做原题','通过变式题','隔天抽查','已毕业'][stage]};
 }
-function smartReview() {
+function smartQueue() {
   const now=today();
   const candidates=[];
   const variants=new Set(state.questions.map(q=>q.id));
@@ -3444,14 +3598,19 @@ function smartReview() {
     let target=q;
     if(g.stage===1 && g.variant) target=g.variant;
     if(g.stage===2 && g.day>=now) continue;
-    if(g.stage===3 && q.nextReview>now) continue;
+    if(g.stage===3 && (g.retest?g.retest>now:q.nextReview>now)) continue;
     const recent=state.logs.filter(l=>l.qid===target.id).slice(-3);
     const misses=recent.filter(l=>['again','hard'].includes(l.rating)).length;
     const overdue=diffDays(target.nextReview,now);
     const priority=(overdue>=0?12:0)+Math.min(7,Math.max(0,overdue))+misses*4+(g.stage===2?12:0)+target.difficulty;
-    candidates.push({target,priority});
+    const retest=g.retest && g.retest<=now;
+    candidates.push({target,priority:priority+(retest?100:0),due:retest||overdue>=0||g.stage===2,
+      reason:retest?'毕业复测':g.stage===2?'隔天验证':misses?'反复遇阻':overdue>=0?'计划到期':'提前巩固'});
   }
-  const queue=candidates.sort((a,b)=>b.priority-a.priority).slice(0,10).map(item=>item.target.id);
+  return candidates.sort((a,b)=>b.priority-a.priority);
+}
+function smartReview() {
+  const queue=smartQueue().slice(0,10).map(item=>item.target.id);
   if(!queue.length) return toast('今天的验证已完成，隔天再来抽查。','info');
   startReviewWithIds(queue,true);
 }
@@ -3462,10 +3621,14 @@ function openTutor(q) {
     <small>点击发送会把本题文字和本次对话发给已配置的 AI 服务，可能产生费用。关闭后清空对话。</small>
     <div id="lesson" aria-live="polite"></div>
     <form class="pad-bar"><input class="input" style="flex:1;min-width:140px" maxlength="800" aria-label="追问" placeholder="输入思路或继续追问">
-    <button class="btn btn-primary">发送</button><button class="btn btn-ghost" type="button">讲第一步</button></form>`);
+    <button class="btn btn-primary">发送</button><button class="btn btn-ghost" type="button">讲第一步</button>
+    <button class="btn btn-ghost" type="button" id="multiSolve">一题多解</button>
+    <button class="btn btn-ghost" type="button" id="quizMe">反向提问</button></form>`);
   const history=[];
   const box=$('#lesson'), form=dialog.querySelector('form'), input=form.querySelector('input');
   const next=form.querySelector('[type=button]');
+  $('#multiSolve').onclick=()=>ask('请展开完整答案，给出至少两种不同的有效解法并比较适用条件。若只有一种可靠解法请说明。');
+  $('#quizMe').onclick=()=>ask('改为反向提问。请先针对本题的关键推理问我一个问题，不透露答案。等我回答后评价，再追问。');
   async function ask(text) {
     if (!text || next.disabled) return;
     form.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -3556,11 +3719,14 @@ function verificationHTML(q) {
   const root=state.questions.find(item=>item.id===q.parentId)||q;
   const g=progressFor(root);
   const target=g.stage===1?g.variant:root;
-  const checks = state.logs.filter(l=>l.qid===q.id && l.blind);
+  const checks = evidence(q).filter(l=>l.blind);
   const wins = checks.filter(l=>['good','easy'].includes(l.rating));
   const days = new Set(wins.map(l=>l.date)).size;
   return `<div class="answer-block"><div class="answer-label">掌握验证 · ${q.aiGenerated?'AI 变式':'原题'}</div>
     <p class="answer-text">${checks.length ? `独立重做自评通过 ${wins.length}/${checks.length} 次，共 ${days} 天通过。${days<2?'建议隔天再做一次。':''}` : '在今日复习勾选「独立重做」，隐藏提示和历史作答。'}</p>
+    <details><summary>掌握档案 · ${evidence(q).length} 次</summary>
+      ${evidence(q).slice().reverse().map(l=>`<p>${esc(l.date)} · ${l.blind?'独立重做':'复习'} · ${esc(RATING[l.rating]?.label||l.rating)}</p>`).join('')}</details>
+    ${g.graduated?`<p>毕业于 ${esc(g.graduated)} · 复测 ${g.step}/3 · ${g.retest?'下次 '+esc(g.retest):'已完成'}</p>`:''}
     <p class="answer-text">毕业进度 ${g.stage}/3 · ${g.label}。独立完成原题和关联变式后，隔天再通过原题。遇阻后重新验证。</p>
     <div class="setting-actions"><button class="btn btn-ghost btn-sm" data-learn="teach" data-id="${esc(q.id)}">AI 逐步讲解</button>
     ${!target?`<button class="btn btn-primary btn-sm" data-ai-action="similar" data-id="${esc(root.id)}">生成关联变式</button>`:
@@ -3634,7 +3800,8 @@ async function rate(rating) {
   if (!q || !session.revealed || session.saving) return;
   session.saving = true;
   const reason = ['again','hard'].includes(rating) ? ($('#attemptReason')?.value || q.reason) : '';
-  const updated = normalize({ ...q, ...schedule(q, rating), reviewCount: (q.reviewCount || 0) + 1, updatedAt: new Date().toISOString() });
+  const log={id:uid('log'),qid:q.id,date:today(),rating,reason,blind:Boolean(session.blind),at:new Date().toISOString()};
+  const updated = normalize({ ...q, archive:[...evidence(q),log], ...schedule(q, rating), reviewCount: (q.reviewCount || 0) + 1, updatedAt: new Date().toISOString() });
   try {
     await Store.put(updated);
   } catch (e) {
@@ -3647,11 +3814,13 @@ async function rate(rating) {
   const i = state.questions.findIndex((x) => x.id === q.id);
   if (i >= 0) state.questions[i] = updated;
   session.results[rating]++;
-  state.logs.push({ id: uid('log'), qid: q.id, date: today(), rating, reason, blind:Boolean(session.blind), at: new Date().toISOString() });
+  state.logs.push(log);
   saveLogs();
   if (session.blind) {
-    try { appStorage.removeItem('paper-pad-'+q.id+'-blind');
-      q.images.forEach((_,i)=>appStorage.removeItem('paper-pad-'+q.id+'-blind-img'+i)); } catch {}
+    try {
+      const prefix=accountPrefix+'paper-pad-'+q.id+'-blind';
+      for(const k of Object.keys(localStorage)) if(k===prefix || k.startsWith(prefix+'-')) localStorage.removeItem(k);
+    } catch {}
   }
   session.fresh=false;
   session.index++;
@@ -3837,7 +4006,7 @@ function action(el, e) {
     'export-json': () => exportJSON(),
     'export-csv': () => exportCSV(),
     'import-json': () => $('#importFile')?.click(),
-    print: () => printList(el.dataset.scope || 'filtered'),
+    print: () => pdfPanel(el.dataset.scope || 'filtered'),
     'clear-all': () => clearAll(),
     'restore-demo': () => restoreDemo(),
     'show-help': () => help(),
@@ -3910,6 +4079,11 @@ async function init() {
     splitTrash(state.questions);
     await expireTrash();
     state.logs = loadLogs();
+    const legacy=state.questions.filter(q=>!q.archive.length && state.logs.some(l=>l.qid===q.id));
+    if (legacy.length) {
+      for(const q of legacy) q.archive=evidence(q);
+      try { await Store.bulk(Store.mode==='idb'?legacy:state.questions); } catch { toast('掌握档案暂未写入，请检查存储空间','error'); }
+    }
     if (!accountSession && !state.questions.length && safeGet(LS_SEEDED) !== '1') {
       state.questions = seedQuestions();
       state.logs = seedLogs(state.questions);
@@ -4356,7 +4530,11 @@ function mergeGist(local, remote) {
   for (const q of l.questions || []) {
     if (!q || !q.id) continue;
     const old = qmap.get(q.id);
-    if (!old || (q.updatedAt || '') > (old.updatedAt || '')) qmap.set(q.id, q);
+    const selected=(!old || (q.updatedAt || '') > (old.updatedAt || '')) ? q : old;
+    if (old && (old.archive?.length || q.archive?.length)) {
+      const archive=new Map([...(old.archive||[]),...(q.archive||[])].map(log=>[log.id||JSON.stringify(log),log]));
+      qmap.set(q.id,{...selected, archive:[...archive.values()]});
+    } else qmap.set(q.id,selected);
   }
   for (const [id, at] of Object.entries(deleted)) {
     const q = qmap.get(id);
@@ -6813,7 +6991,7 @@ function renderDashboard() {
         <span class="metric-icon ${color}">${icon(ic)}</span><span>${label}<strong>${num}<small>${unit}</small></strong></span>
       </button>`).join('')}
     </div>
-    ${total?`<div class="study-shortcuts"><button class="btn btn-primary" data-learn="smart">${icon('target')}智能复习</button><button class="btn btn-ghost" data-syllabus-action="mindmap">${icon('tree')}思维导图</button>${studyTools()}</div>`:''}
+    ${total?`<div class="study-shortcuts"><button class="btn btn-ghost" id="dailyPlan">每日计划</button><button class="btn btn-primary" data-learn="smart">${icon('target')}智能复习</button><button class="btn btn-ghost" data-syllabus-action="mindmap">${icon('tree')}思维导图</button>${studyTools()}</div>`:''}
     <div class="study-columns">
       <section class="study-panel recent-panel">
         <div class="panel-title"><h2>${icon('clock')}最近错题</h2><button data-library>查看全部 ${icon('chevron','icon-sm')}</button></div>
@@ -7715,9 +7893,13 @@ function studyDialog(title, html) {
 
 function openPaperPad(q) {
   const session=state.review;
+  const notebook=JSON.parse(JSON.stringify(q.ink||{}));
   const dialog=studyDialog('无限草稿纸',`<div class="pad-grid">
     <section>${esc(q.question)}${q.images.map(src=>`<img src="${esc(src)}" alt="题图">`).join('')}</section>
     <div><div class="pad-bar">
+      <label><input id="stylus" type="checkbox" ${safeGet('penOnly')==='yes'?'checked':''}>仅触控笔</label>
+      <select class="select" id="paperPage" aria-label="草稿页"><option value="1">第 1 页</option></select>
+      <button class="btn btn-ghost btn-sm" id="newPage">＋ 页</button>
       <select class="select" id="surface" aria-label="纸张"><option value="-1">空白草稿</option>${q.images.map((_,i)=>`<option value="${i}">批注题图 ${i+1}</option>`).join('')}</select>
       <select class="select" id="pen" aria-label="画笔"><option value="#172e32">墨笔</option><option value="#c13c27">红笔</option><option value="#1652b2">蓝笔</option></select>
       <button class="btn btn-ghost btn-sm" id="moveInk">平移</button>
@@ -7749,20 +7931,40 @@ function openPaperPad(q) {
       ctx.stroke();
     }
   }
+  let page=1,dirty=false;
+  const pages=$('#paperPage');
+  const count=Math.max(1,Number(safeGet('paper-pad-'+q.id+(session.blind?'-blind':'')+'-pages'))||1,session.blind?1:Number(notebook.pages)||1);
+  for(let n=2;n<=Math.min(count,100);n++) pages.add(new Option('第 '+n+' 页',n));
+  $('#stylus').onchange=e=>safeSet('penOnly',e.target.checked?'yes':'no');
+  pages.onchange=()=>{page=Number(pages.value);load();};
+  $('#newPage').onclick=()=>{
+    const n=pages.length+1;
+    if(n>100) return;
+    pages.add(new Option('第 '+n+' 页',n));pages.value=n;pages.onchange();save();
+  };
   function save() {
-    const ok=safeSet(key,JSON.stringify({x,y,z,lines}));
-    status.textContent=ok?'草稿已存本机 · 双指移动缩放，保存当前画面为作答':'草稿存储空间不足，请尽快保存为作答';
+    const draft={x,y,z,lines,at:Date.now()};
+    safeSet('paper-pad-'+q.id+(session.blind?'-blind':'')+'-pages',String(pages.length));
+    const ok=safeSet(key,JSON.stringify(draft));
+    if(!session.blind) {
+      notebook.pages=pages.length;
+      notebook[page+':'+$('#surface').value]=draft;
+      dirty=true;
+    }
+    status.textContent=ok?'已暂存 · 关闭草稿纸后保存，独立重做仅存本机':'草稿存储空间不足，请尽快保存为作答';
   }
   function load() {
     const index=Number($('#surface').value);
-    key='paper-pad-'+q.id+(session.blind?'-blind':'')+(index<0?'':'-img'+index);
+    key='paper-pad-'+q.id+(session.blind?'-blind':'')+(index<0?'':'-img'+index)+(page===1?'':'-p'+page);
     bg.hidden=index<0;
     if(index>=0) bg.src=q.images[index];
     let data;
     try { data=JSON.parse(safeGet(key)); } catch {}
+    const saved=!session.blind && notebook[page+':'+index];
+    if(saved && (!data || saved.at>=Number(data.at||0))) data=saved;
     lines=Array.isArray(data)?data:data?.lines||[];
     x=data?.x||0; y=data?.y||0; z=data?.z||1;
-    status.textContent='双指缩放或使用平移 · 笔迹仅存本机，保存当前画面为作答';
+    status.textContent=session.blind?'独立重做草稿仅存本机':'关闭后保存可编辑笔迹到题库，作答照片仅含当前画面';
     redraw();
   }
   function position(e) {
@@ -7777,6 +7979,7 @@ function openPaperPad(q) {
     z=next;
   }
   canvas.onpointerdown=e=>{
+    if ($('#stylus').checked && e.pointerType!=='pen') return;
     if (pointers.size>=2) return;
     const p=position(e);
     canvas.setPointerCapture(e.pointerId);
@@ -7839,6 +8042,19 @@ function openPaperPad(q) {
     if(await saveReviewPhoto(q,null,out.toDataURL('image/jpeg',.86))) dialog.close();
     else {e.target.disabled=false;status.textContent='保存失败，草稿仍在本机';}
   };
+  dialog.addEventListener('close',async()=>{
+    if(!dirty) return;
+    const current=state.questions.find(item=>item.id===q.id);
+    if(!current) return;
+    session.saving=true;
+    try {
+      const updated={...current,ink:notebook,updatedAt:new Date().toISOString()};
+      await Store.put(updated);
+      const i=state.questions.indexOf(current);
+      if(i>=0) state.questions[i]=updated;
+    } catch { toast('笔迹未写入题库，请检查本机空间','error'); }
+    finally {session.saving=false;}
+  });
   load();
 }
 
@@ -8542,7 +8758,7 @@ let accountOperation = '';
 function accountCard() {
   const name = cloudAccount.username;
   return `<div class="card settings-card account-card">
-    <h3>${accountCloudIcon}账号与云同步</h3>
+    <h3>${accountCloudIcon}账号与云同步</h3><button id="manageSpace" class="btn btn-ghost btn-sm">题库空间管理</button>
     <p>${name ? `<strong>${esc(name)}</strong> · <span data-account-status>${esc(cloudAccount.status)}</span>` : '登录后，可在手机、平板和电脑间加密同步错题。游客题库仍保留在本机。'}</p>
     <div class="setting-actions">
       <button type="button" class="btn btn-primary" data-account-open>${name ? '管理账号' : '登录'}</button>
@@ -8609,7 +8825,7 @@ function openAccount(register = false) {
       </div>
       <button type="button" class="btn btn-primary" data-account-action="sync"><span>立即同步</span></button>
       <button type="button" class="btn btn-ghost" data-account-action="import">${icon('upload')}<span>从本机导入错题</span></button>
-      <p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 24 MB。</p>
+      <button type="button" class="btn btn-ghost" data-recovery="setup">设置 / 更新恢复码</button><p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 24 MB。</p>
       <div class="setting-actions"><button class="btn btn-ghost btn-sm" data-account-action="devices">查看登录数量</button><button class="btn btn-ghost btn-sm" data-account-action="revoke">退出其他设备</button></div>
       <p id="accountMessage" role="alert" hidden></p>
       <button type="button" class="btn btn-ghost" data-account-action="logout"><span>退出登录，返回本机题库</span></button>
@@ -8632,10 +8848,11 @@ function openAccount(register = false) {
       <div class="field" id="accountRepeat" hidden>
         <label for="accountConfirm">确认密码</label>
         <input class="input" type="password" id="accountConfirm" name="confirm" autocomplete="new-password" required>
-        <small class="account-warning">密码无法找回，请妥善保管。每个账号可同步 24 MB 题库。</small>
+        <small class="account-warning">注册后请在账号页设置恢复码。每个账号可同步 24 MB 题库。</small>
       </div>
       <p id="accountMessage" role="alert" hidden></p>
       <button type="submit" class="btn btn-primary" id="accountSubmit">登录</button>
+      <button class="btn btn-ghost" type="button" data-recovery="reset">用恢复码找回账号</button>
       ${expired ? '<button type="button" class="btn btn-ghost" data-account-action="logout">退出登录，返回本机题库</button>' : ''}
     </form>`}
     <p class="account-footnote">错题会加密同步，API 密钥不同步。${signedIn || expired ? '' : '游客题库留在本机，登录后可手动导入。'}</p>

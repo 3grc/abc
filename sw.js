@@ -1,5 +1,5 @@
 /* 错题拾遗 · 离线缓存 */
-const CACHE = 'cuoti-local-3.0';
+const CACHE = 'cuoti-local-4.0';
 const ASSETS = [
   './',
   './index.html',
