@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172522">
-  <meta name="description" content="错题拾遗 2.4：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
-  <title>错题拾遗 · 2.4</title>
+  <meta name="description" content="错题拾遗 2.5：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
+  <title>错题拾遗 · 2.5</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -1949,6 +1949,19 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
   .more-tools [data-display-action="install"] { display: none; }
 }
 
+.work-dialog {margin:auto;width:min(1080px,96vw);max-height:94vh;border:0;border-radius:16px;padding:16px;color:var(--ink);background:#f6f8f4;overscroll-behavior:contain}
+.work-dialog::backdrop {background:#112921aa}
+.work-dialog header,.pad-bar {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.work-dialog header {justify-content:space-between}
+.work-dialog p,.grade-text {white-space:pre-wrap;font-size:14px;line-height:1.8;margin:10px 0;overflow-wrap:anywhere}
+.pad-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+.work-dialog section {padding:12px;border-radius:10px;background:white;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px}
+.pad-grid section {max-height:74vh;overflow:auto}
+.work-dialog img {display:block;max-width:100%;margin:10px auto}
+.work-dialog canvas {display:block;width:100%;touch-action:none;background:white;cursor:crosshair;outline:1px solid #cfddd6}
+.work-dialog small {color:#577169}
+#saveSheet {position:sticky;bottom:0}
+@media(max-width:720px){.pad-grid{grid-template-columns:minmax(0,1fr);gap:4px}.pad-grid section{max-height:25vh}.pad-bar .btn{padding:0 8px}.work-dialog{padding:10px}}
 .study-tools {display:flex;align-items:center;padding:12px 0}
 .study-tools button {flex:1;display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#215e51;min-height:36px}
 .study-tools button+button {border-left:1px solid var(--line)}
@@ -2414,7 +2427,12 @@ const cloudAccount = (() => {
     for (let i=0; i<bytes.length; i+=16384) str += String.fromCharCode(...bytes.subarray(i, i+16384));
     return btoa(str);
   }
-  const decode = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  function decode(text) {
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
   async function login(username, password, register = false) {
     const name = username.trim().toLowerCase();
     if (!/^[a-z0-9_\u4e00-\u9fff-]{3,32}$/.test(name)) fail('请使用 3–32 个汉字、英文、数字、下划线或短横线。');
@@ -2446,7 +2464,7 @@ const cloudAccount = (() => {
   }
   async function seal(json) {
     const bytes = encoder.encode(json);
-    if (bytes.length > 12*1024*1024-32) fail('题库超过 12 MB 同步上限。已保存在本机，请先导出备份。');
+    if (bytes.length > 24*1024*1024-32) fail('题库超过 24 MB 同步上限。已保存在本机，请先导出备份。');
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const sealed = await crypto.subtle.encrypt({name:'AES-GCM',iv},await cipherKey(),bytes);
     const result = new Uint8Array(12+sealed.byteLength);
@@ -2580,7 +2598,7 @@ const cloudAccount = (() => {
     username:session?.name || '', get status(){return status;}, get detail(){return detail;}, get busy(){return Boolean(running);} };
 })();
 
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.5';
 const DB_NAME = accountPrefix + 'cuoti_shiyi_db';
 const STORE = 'questions';
 const LS_QUESTIONS = 'cuoti_shiyi_questions_v1';
@@ -3155,7 +3173,7 @@ function openForm(id = null) {
     <button type="button" class="btn btn-ghost btn-sm" data-entry-action="ai-fill">${icon('spark', 'icon-sm')}AI 补全</button>
     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="galleryInput" accept="image/*" multiple hidden>
-    <span class="hint">支持框选题图，最多 4 张，请遮挡个人信息</span>
+    <span class="hint"><button type="button" class="btn btn-ghost btn-sm" id="splitPage">整页分题</button> 单题最多 4 张，请遮挡个人信息</span>
   </div>
   <div class="form-error" id="formError" role="alert"></div>
   <div class="form-grid">
@@ -3238,7 +3256,7 @@ async function addImages(files) {
   renderFormImages();
   toast('图片已加入', 'success');
 }
-function compress(file) {
+function compress(file, max = 1400) {
   return new Promise((res, rej) => {
     if (!file.type.startsWith('image/')) return rej(new Error('不是图片文件'));
     if (file.size > 12 * 1048576) return rej(new Error('图片超过 12MB'));
@@ -3248,7 +3266,7 @@ function compress(file) {
       const img = new Image();
       img.onerror = () => rej(new Error('图片解析失败'));
       img.onload = () => {
-        const max = 1400;
+
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         const k = Math.min(1, max / Math.max(w, h));
@@ -3313,6 +3331,13 @@ async function saveForm(old) {
 }
 
 /* ---------------- detail ---------------- */
+function verificationHTML(q) {
+  const checks = state.logs.filter(l=>l.qid===q.id && l.blind);
+  const wins = checks.filter(l=>['good','easy'].includes(l.rating));
+  const days = new Set(wins.map(l=>l.date)).size;
+  return `<div class="answer-block"><div class="answer-label">掌握验证 · ${q.aiGenerated?'AI 变式':'原题'}</div>
+    <p class="answer-text">${checks.length ? `独立重做自评通过 ${wins.length}/${checks.length} 次，共 ${days} 天通过。${days<2?'建议隔天再做一次。':''}` : '在今日复习勾选「独立重做」，隐藏提示和历史作答。'}</p></div>`;
+}
 function openDetail(id) {
   const q = state.questions.find((x) => x.id === id);
   if (!q) return;
@@ -3324,6 +3349,7 @@ function openDetail(id) {
   ${attemptsHTML(q)}
   <div class="detail-tags">${q.tags.map(tagHTML).join('') || '<span class="q-tag">暂无标签</span>'}</div>
   <div class="detail-info"><div class="info-cell"><span>题型</span><strong>${esc(q.type)}</strong></div><div class="info-cell"><span>复习次数</span><strong>${q.reviewCount} 次</strong></div><div class="info-cell"><span>连续掌握</span><strong>${q.correctStreak} 次</strong></div><div class="info-cell"><span>下次复习</span><strong>${esc(fmtDue(q.nextReview, q.status))}</strong></div></div>
+  ${verificationHTML(q)}
   ${history.length ? `<div class="detail-history"><div class="answer-label">最近复习</div>${history.map((l) => `<div class="history-row"><span>${esc(RATING[l.rating]?.label || l.rating)}${l.reason?' · '+esc(l.reason):''}</span><span>${esc(fmtDate(l.date))} · ${esc(fmtDateTime(l.at))}</span></div>`).join('')}</div>` : ''}
   </div></div><div class="modal-foot"><button class="btn btn-danger btn-sm" data-action="delete" data-id="${esc(q.id)}">${icon('trash', 'icon-sm')}删除</button><div class="foot-right"><button class="btn btn-ghost" data-action="star" data-id="${esc(q.id)}">${icon('star')}${q.starred ? '取消重点' : '标为重点'}</button><button class="btn btn-ghost" data-action="edit" data-id="${esc(q.id)}">${icon('edit')}编辑</button><button class="btn btn-primary" data-action="start-review" data-mode="single" data-id="${esc(q.id)}">${icon('play')}复习这道</button></div></div>`, false);
   const modal = document.querySelector('#modalRoot .modal');
@@ -3354,7 +3380,7 @@ function renderReview() {
   const q = currentReview();
   if (!q || r.index >= r.total) {
     const total = r.results.again + r.results.hard + r.results.good + r.results.easy;
-    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>记忆需要间隔，明天再来一次会更牢。</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-syllabus-action="mindmap">思维导图</button><button class="btn btn-ghost" data-action="close-review" data-home>返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="${dueQuestions().length ? 'due' : 'random'}">${icon('repeat')}${dueQuestions().length ? '继续复习' : '随机复习一道'}</button></div></div></div>`;
+    root.innerHTML = `<div class="review-overlay"><div class="review-summary"><div class="summary-seal">${icon('check')}</div><h2>这一轮复习完成</h2><p>${r.blind ? `独立重做自评 · 想起来或很熟练 ${r.results.good+r.results.easy} / ${total} 题，遇阻 ${r.results.hard+r.results.again} 题` : '记忆需要间隔，明天再来一次会更牢。'}</p><div class="summary-stats"><div class="summary-stat"><strong>${total}</strong><span>复习总数</span></div><div class="summary-stat"><strong>${r.results.good + r.results.easy}</strong><span>想起来</span></div><div class="summary-stat"><strong>${r.results.again}</strong><span>又忘了</span></div><div class="summary-stat"><strong>${r.results.hard}</strong><span>有点难</span></div></div><div class="summary-actions"><button class="btn btn-ghost" data-syllabus-action="mindmap">思维导图</button><button class="btn btn-ghost" data-action="close-review" data-home>返回总览</button><button class="btn btn-primary" data-action="start-review" data-mode="${dueQuestions().length ? 'due' : 'random'}">${icon('repeat')}${dueQuestions().length ? '继续复习' : '随机复习一道'}</button></div></div></div>`;
     document.body.classList.add('modal-open');
     return;
   }
@@ -3393,8 +3419,12 @@ async function rate(rating) {
   const i = state.questions.findIndex((x) => x.id === q.id);
   if (i >= 0) state.questions[i] = updated;
   session.results[rating]++;
-  state.logs.push({ id: uid('log'), qid: q.id, date: today(), rating, reason, at: new Date().toISOString() });
+  state.logs.push({ id: uid('log'), qid: q.id, date: today(), rating, reason, blind:Boolean(session.blind), at: new Date().toISOString() });
   saveLogs();
+  if (session.blind) {
+    try { appStorage.removeItem('paper-pad-'+q.id+'-blind'); } catch {}
+  }
+  session.fresh=false;
   session.index++;
   session.revealed = false;
   if (state.review === session) renderReview();
@@ -3470,7 +3500,7 @@ function importFile(file) {
       state.questions = merged;
       if (Array.isArray(p.logs)) {
         const ids = new Set(state.logs.map((l) => l.id));
-        p.logs.forEach((l) => { if (l?.qid && !ids.has(l.id)) state.logs.push({ id: l.id || uid('log'), qid: l.qid, date: String(l.date || today()).slice(0, 10), rating: l.rating || 'good', at: l.at || new Date().toISOString() }); });
+        p.logs.forEach((l) => { if (l?.qid && !ids.has(l.id)) state.logs.push({ id: l.id || uid('log'), qid: l.qid, date: String(l.date || today()).slice(0, 10), rating: l.rating || 'good', reason:l.reason||'', blind:Boolean(l.blind), at: l.at || new Date().toISOString() }); });
         saveLogs();
       }
       if (p.profile && typeof p.profile === 'object') {
@@ -3563,6 +3593,7 @@ function bindGlobal() {
   document.addEventListener('click', (e) => { if (e.target.matches('[data-modal-backdrop]')) closeModal(); });
   document.addEventListener('keydown', (e) => {
     const typing = e.target.matches('input, textarea, select, [contenteditable="true"]');
+    if (document.querySelector('.work-dialog[open]')) return;
     if (e.key === 'Escape') {
       if (state.review) closeReview();
       else if ($('#modalRoot').innerHTML.trim()) closeModal();
@@ -5681,7 +5712,7 @@ async function requestVision(dataUrl, model, endpoint, prompt) {
       messages: [{
         role: 'user',
         content: [
-          { type: 'image_url', image_url: { url: dataUrl } },
+          ...[dataUrl].flat().map(url=>({type:'image_url',image_url:{url}})),
           { type: 'text', text: prompt }
         ]
       }]
@@ -7298,6 +7329,7 @@ function saveReviewSession() {
   const elapsed = reviewStartedAt ? Math.max(0, Math.floor((Date.now() - reviewStartedAt) / 1000)) : 0;
   try {
     appStorage.setItem(REVIEW_SESSION_KEY, JSON.stringify({
+      blind:state.review.blind, fresh:state.review.fresh,
       queue: state.review.queue,
       index: state.review.index,
       results: state.review.results,
@@ -7315,7 +7347,7 @@ function loadSavedReview() {
   if (!valid.length) { clearSavedReview(); return null; }
   const index = Math.max(0, Math.min(Number(data.index) || 0, valid.length - 1));
   return {
-    queue: valid,
+    blind:data.blind, fresh:data.fresh, queue: valid,
     index,
     total: valid.length,
     results: data.results || { again: 0, hard: 0, good: 0, easy: 0 },
@@ -7329,7 +7361,7 @@ function clearSavedReview() {
 function resumeSavedReview() {
   const data = loadSavedReview();
   if (!data) return toast('没有可继续的复习', 'info');
-  state.review = { queue: data.queue, index: data.index, revealed: false, results: data.results, total: data.total };
+  state.review = { blind:data.blind, fresh:data.fresh, queue: data.queue, index: data.index, revealed: false, results: data.results, total: data.total };
   reviewStartedAt = Date.now() - data.elapsed * 1000;
   renderReview();
 }
@@ -7384,10 +7416,161 @@ closeReview = function () {
   if (accountSession) cloudAccount.auto();
 };
 
+function studyDialog(title, html) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'work-dialog';
+  dialog.innerHTML = `<header><strong>${title}</strong><button type="button" class="btn btn-ghost btn-sm">关闭</button></header>${html}`;
+  document.body.append(dialog);
+  dialog.querySelector('header button').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+  return dialog;
+}
+
+function openPaperPad(q) {
+  const session = state.review;
+  const key = 'paper-pad-'+q.id+(session.blind ? '-blind' : '');
+  const dialog = studyDialog('手写草稿纸',`<div class="pad-grid">
+    <section>${esc(q.question)}${q.images.map(src=>`<img src="${esc(src)}" alt="题图">`).join('')}</section>
+    <div><div class="pad-bar"><button class="btn btn-ghost btn-sm" id="rubber">橡皮擦</button>
+    <button class="btn btn-ghost btn-sm" id="undoInk">撤销</button><button class="btn btn-ghost btn-sm" id="blankInk">清空</button>
+    <button class="btn btn-primary btn-sm" id="useInk">保存为作答</button></div>
+    <canvas width="1200" height="1200"></canvas><small id="inkStatus">草稿仅存本机，保存为作答后可同步。</small></div></div>`);
+  const canvas = dialog.querySelector('canvas'), ctx = canvas.getContext('2d');
+  let lines = [], pointer = null, erase = false;
+  try { lines = JSON.parse(safeGet(key)||'[]'); } catch {}
+  function segment(a,b,rub) {
+    ctx.strokeStyle = rub ? '#fff' : '#172e32';
+    ctx.lineWidth = rub ? 44 : 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...a);
+    ctx.lineTo(...b);
+    ctx.stroke();
+  }
+  function redraw() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,1200,1200);
+    for (const line of lines) line.points.forEach((pt,i)=>segment(line.points[i-1]||pt,pt,line.erase));
+  }
+  function save() {
+    $('#inkStatus').textContent = safeSet(key,JSON.stringify(lines)) ? '草稿已保存在本机' : '本机空间不足，请保存为作答';
+  }
+  function draw(e) {
+    if (e.pointerId !== pointer) return;
+    const box = canvas.getBoundingClientRect();
+    const pt = [Math.round((e.clientX-box.left)*1200/box.width),Math.round((e.clientY-box.top)*1200/box.height)];
+    const line = lines[lines.length-1];
+    segment(line.points[line.points.length-1]||pt,pt,line.erase);
+    line.points.push(pt);
+  }
+  canvas.onpointerdown = e => {
+    if (pointer!==null) return;
+    pointer = e.pointerId;
+    canvas.setPointerCapture(pointer);
+    lines.push({erase,points:[]});
+    draw(e);
+  };
+  canvas.onpointermove = draw;
+  canvas.onlostpointercapture = e => { if (e.pointerId===pointer) { pointer=null; save(); } };
+  $('#rubber').onclick = e => { erase=!erase; e.target.textContent=erase?'换回笔':'橡皮擦'; };
+  $('#undoInk').onclick = () => { if (pointer===null) { lines.pop(); redraw(); save(); } };
+  $('#blankInk').onclick = () => { if (pointer===null && confirm('清空这份草稿？')) { lines=[]; redraw(); save(); } };
+  $('#useInk').onclick = async e => {
+    if (!lines.some(line=>!line.erase)) { $('#inkStatus').textContent='请先写下解题过程'; return; }
+    e.target.disabled=true;
+    if (await saveReviewPhoto(q,null,canvas.toDataURL('image/jpeg',.86))) {
+      try { appStorage.removeItem(key); } catch {}
+      dialog.close();
+    } else { e.target.disabled=false; dialog.querySelector('small').textContent='保存失败，草稿仍在本机'; }
+  };
+  redraw();
+}
+
+async function gradeWork(btn,q) {
+  const src = q.reviewPhoto || reviewAnswerImages[q.id];
+  if (!src) return toast('请先拍照或保存手写作答','info');
+  if (!visionConfigured()) return toast('请先在设置中配置百炼图片识题 Key','info');
+  if (!confirm('将题图、题目文字、参考答案和作答照片发给百炼批改，可能产生费用。请先遮挡个人信息。')) return;
+  const result = btn.parentNode.querySelector('.grade-text');
+  btn.disabled=true;
+  result.textContent='正在核对解题步骤…';
+  try {
+    const text = await callVisionGeneric([...q.images,src],`你是阅卷老师。最后一张图是学生手写解答，之前的图是题目。题干：${q.question||q.ocrText}。参考答案：${q.answer}。请独立验算，依次写出判断、首个错误步骤及原因、如何改正和一道自检问题。看不清或条件不足请明确说明，不要猜测。只输出纯文本。`);
+    result.textContent = text ? 'AI 批改，仅供参考\n'+text : '未识别到内容，请重拍。';
+  } catch(error) { result.textContent=error.message; }
+  finally { btn.disabled=false; }
+}
+
+document.addEventListener('click',e=>{ if(e.target.closest('#splitPage')) splitSheet(); });
+async function splitSheet() {
+  if (!visionConfigured()) return toast('请在设置中配置百炼图片识题 Key','info');
+  const subject = $('#qSubject').value, reason = $('#qReason').value;
+  const dialog = studyDialog('整页试卷分题',`<p>将整页图片发给百炼，可能产生费用。请遮挡姓名和学号，图片摆正后再上传。</p>
+    <div class="pad-bar"><button class="btn btn-primary" id="sheetCamera">拍试卷</button><button class="btn btn-ghost" id="sheetGallery">选图片</button></div>
+    <p id="sheetStatus"></p><div id="pieces"></div><button hidden class="btn btn-primary" id="saveSheet">保存选中题目</button>`);
+  const status = $('#sheetStatus'), pieces = $('#pieces'), save = $('#saveSheet');
+  const buttons = dialog.querySelectorAll('.pad-bar button');
+  buttons.forEach((btn,i)=>btn.onclick=()=>{
+    const input = document.createElement('input');
+    input.type='file'; input.accept='image/*';
+    if (!i) input.setAttribute('capture','environment');
+    input.onchange=async()=>{
+      if (!input.files.length) return;
+      buttons.forEach(b=>b.disabled=true);
+      save.hidden=true;
+      pieces.replaceChildren();
+      status.textContent='正在分题，识别后请逐题核对…';
+      try {
+        const url = await compress(input.files[0],2400);
+        if (!dialog.open) return;
+        const img = new Image();
+        img.src=url;
+        await img.decode();
+        const raw = await callVisionGeneric(url,'按阅读顺序分割试卷上的完整大题（每页最多20道，保留题号和图表，忽略姓名与页眉）。只返回 JSON {"questions":[{"text":"完整题干","box":[左,上,右,下]}]}。box 是相对整页宽高归一化至0到1000的数字坐标，原点左上。不要输出答案。');
+        if (!dialog.open) return;
+        const items = parseAIJson(raw)?.questions;
+        if (!Array.isArray(items)) throw Error('未识别出题目，请换一张清晰的照片。');
+        for (const item of items.slice(0,20)) {
+          if (!Array.isArray(item?.box) || item.box.length!==4 || !item.box.every(Number.isFinite)) continue;
+          const [x,y,r,b] = item.box.map((v,j)=>Math.round(clamp(v,0,1000)*(j%2?img.height:img.width)/1000));
+          if (r-x<30 || b-y<18) continue;
+          const canvas = document.createElement('canvas');
+          canvas.width=r-x; canvas.height=b-y;
+          canvas.getContext('2d').drawImage(img,-x,-y);
+          pieces.insertAdjacentHTML('beforeend',`<section><label><input type="checkbox" checked> 第 ${pieces.children.length+1} 题</label>
+            <img src="${canvas.toDataURL('image/jpeg',.82)}" alt="分题预览"><textarea class="input" aria-label="校对题干">${esc(String(item.text||''))}</textarea></section>`);
+        }
+        if (!pieces.children.length) throw Error('没有识别出有效题框，请重新拍摄。');
+        status.textContent=`识别到 ${pieces.children.length} 题。请核对题图和题干，取消勾选不需要的题。按「${subject} · ${reason}」分别保存，原表单保留。`;
+        save.hidden=false;
+      } catch(error) { status.textContent=error.message; }
+      finally { buttons.forEach(b=>b.disabled=false); }
+    };
+    input.click();
+  });
+  save.onclick=async()=>{
+    const batch = [...pieces.querySelectorAll('section')].filter(el=>el.querySelector('input').checked)
+      .map(el=>normalize({id:uid(),subject,reason,source:'试卷分题',question:el.querySelector('textarea').value,images:[el.querySelector('img').src]}));
+    if (!batch.length) { status.textContent='请至少选择一道题'; return; }
+    save.disabled=true;
+    try {
+      const all = [...batch,...state.questions];
+      await Store.bulk(Store.mode==='idb'?batch:all);
+      state.questions=all;
+      dialog.close();
+      updateNav();
+      toast('已新增 '+batch.length+' 道题，可在错题本查看');
+    } catch(error) { save.disabled=false; status.textContent='未保存，请检查本机存储空间。'; }
+  };
+}
+
 function reviewAnswerPhotoHTML(q) {
-  const src = q.reviewPhoto || reviewAnswerImages[q.id] || '';
+  const blind = state.review.blind && !state.review.revealed;
+  const src = blind && !state.review.fresh ? '' : q.reviewPhoto || reviewAnswerImages[q.id] || '';
   return `<div class="review-answer-photo">
     <div class="review-photo-actions">
+      <button type="button" class="btn btn-ghost" data-review-action="pad">手写草稿纸</button>
       <button type="button" class="btn btn-primary" data-review-action="answer-camera">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
         ${src ? '重新拍照' : '拍照作答'}
@@ -7396,7 +7579,8 @@ function reviewAnswerPhotoHTML(q) {
     </div>
     ${src ? `<button type="button" class="review-photo-preview" data-review-action="answer-zoom" aria-label="放大作答照片"><img src="${esc(src)}" alt="我的作答照片"></button>
       <div class="review-photo-caption">我的作答 · 点击放大<button type="button" data-review-action="answer-remove">移除照片</button></div>` : ''}
-    ${attemptsHTML(q)}
+    ${blind ? '' : attemptsHTML(q)}
+    ${src && state.review.revealed && (!state.review.blind || state.review.fresh) ? '<button type="button" class="btn btn-ghost btn-sm" data-review-action="grade">AI 批改作答</button><p class="grade-text" aria-live="polite"></p>' : ''}
   </div>`;
 }
 
@@ -7421,18 +7605,18 @@ renderReview = function () {
   $('#modalRoot').innerHTML = `<div class="review-overlay review-v2">
     <div class="review-v2-top">
       <button class="review-exit" data-action="close-review">${icon('x', 'icon-sm')} 退出复习</button>
-      <div class="review-v2-step">今日复习 <strong>${String(r.index + 1).padStart(2, '0')}</strong> <span>/ ${String(r.total).padStart(2, '0')}</span></div>
+      <div class="review-v2-step">${r.blind?'独立重做':'今日复习'} <strong>${String(r.index + 1).padStart(2, '0')}</strong> <span>/ ${String(r.total).padStart(2, '0')}</span></div>
       <div class="review-v2-timer" id="reviewTimerText">${reviewTimeText()}</div>
     </div>
     <div class="review-v2-progress"><span style="width:${progress}%"></span></div>
     <div class="review-v2-stage">
       <div class="review-v2-card">
-        <div class="review-v2-tags">${subjectBadge(q.subject)}${q.chapter ? `<span class="q-tag">${esc(q.chapter)}</span>` : ''}${q.topic ? `<span class="q-tag">${esc(q.topic)}</span>` : ''}${q.item ? `<span class="q-tag" style="color:var(--accent);border-color:#efc8c2">${esc(q.item)}</span>` : ''}<span class="q-tag">${esc(q.type)}</span><span class="q-tag">${esc(q.reason)}</span></div>
-        <h2 class="review-v2-title">${esc(q.item || q.topic || '错题复习')}</h2>
+        ${r.blind && !r.revealed ? '<h2 class="review-v2-title">独立重做 · 先作答，再核对</h2>' : `<div class="review-v2-tags">${subjectBadge(q.subject)}${q.chapter ? `<span class="q-tag">${esc(q.chapter)}</span>` : ''}${q.topic ? `<span class="q-tag">${esc(q.topic)}</span>` : ''}${q.item ? `<span class="q-tag" style="color:var(--accent);border-color:#efc8c2">${esc(q.item)}</span>` : ''}<span class="q-tag">${esc(q.type)}</span><span class="q-tag">${esc(q.reason)}</span></div>
+        <h2 class="review-v2-title">${esc(q.item || q.topic || '错题复习')}</h2>`}
         <p class="review-v2-q">${esc(q.question || '（图片错题，请查看图片）')}</p>
         ${q.images.length ? `<div class="review-images">${q.images.map((s, i) => `<img src="${esc(s)}" alt="题目图片 ${i + 1}" data-review-image="${i}">`).join('')}<span class="image-zoom-hint">点击图片放大查看</span></div>` : ''}
         ${r.revealed ? '' : reviewAnswerPhotoHTML(q)}
-        ${reviewHintHTML(q)}
+        ${r.blind ? '' : reviewHintHTML(q)}
         ${!r.revealed ? `<button class="reveal-btn" data-action="reveal">${icon('eye')}查看答案与解析</button>` : `<div class="review-answer">
           <div class="detail-grid"><div class="answer-block warn"><div class="answer-label">${icon('edit', 'icon-sm')}我的答案 / 思路</div>${reviewAnswerPhotoHTML(q)}<p class="answer-text">${esc(q.myAnswer)}</p></div><div class="answer-block accent"><div class="answer-label">${icon('check', 'icon-sm')}正确答案</div><p class="answer-text">${esc(q.answer || '未填写')}</p></div></div>
           <div class="answer-block detail-analysis"><div class="answer-label">${icon('spark', 'icon-sm')}解析 / 方法总结</div><p class="answer-text">${esc(q.analysis || '暂无解析')}</p></div>
@@ -7465,14 +7649,14 @@ rate = async function (rating) {
 };
 
 /* 我的作答：拍照 / 相册 */
-async function saveReviewPhoto(q, file) {
+async function saveReviewPhoto(q, file, ink='') {
   const session = state.review;
   if (!q || currentReview()?.id !== q.id || session.saving) return;
   session.saving = true;
   try {
     const cropped = file && await cropImageFile(file);
     if (file && !cropped) return;
-    const reviewPhoto = cropped ? await compress(cropped) : '';
+    const reviewPhoto = cropped ? await compress(cropped) : ink;
     const current = state.questions.find(item => item.id === q.id);
     if (!current) return;
     const previous = current.reviewPhoto || reviewAnswerImages[q.id];
@@ -7486,8 +7670,10 @@ async function saveReviewPhoto(q, file) {
       delete reviewAnswerImages[q.id];
       saveReviewAnswerImages();
     }
+    session.fresh = Boolean(reviewPhoto);
     if (currentReview()?.id === q.id) $('.review-answer-photo').outerHTML = reviewAnswerPhotoHTML(updated);
     toast(reviewPhoto ? '作答照片已保存' : '作答照片已移除');
+    return true;
   } catch (error) {
     toast(error.message || '作答照片保存失败，请重试', 'error');
   } finally {
@@ -7536,6 +7722,8 @@ document.addEventListener('click', (event) => {
   if (image) { event.preventDefault(); openReviewImageViewer(image.src); return; }
   const action = event.target.closest('[data-review-action]')?.dataset.reviewAction;
   if (!action) return;
+  if (action === 'pad') return openPaperPad(currentReview());
+  if (action === 'grade') return gradeWork(event.target.closest('button'),currentReview());
   if (action === 'answer-camera') { event.preventDefault(); pickReviewAnswerPhoto(true); return; }
   if (action === 'answer-gallery') { event.preventDefault(); pickReviewAnswerPhoto(false); return; }
   if (action === 'answer-zoom') {
@@ -7605,13 +7793,14 @@ function reviewFilterHTML() {
       <label>科目<select class="select input" id="reviewFilterSubject"><option value="">全部科目</option>${subjects.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label>
       <label>范围<select class="select input" id="reviewFilterScope"><option value="due">到期复习</option><option value="active">未掌握 + 复习中</option><option value="all">全部错题</option></select></label>
       <label>数量<select class="select input" id="reviewFilterCount"><option value="5">5 道</option><option value="10" selected>10 道</option><option value="20">20 道</option><option value="all">全部</option></select></label>
+      <label style="flex-direction:row;align-items:center;font-size:13px"><input id="blindMode" type="checkbox">独立重做</label>
       <button type="button" class="btn btn-primary btn-sm" data-review-action="start-filtered">按筛选开始</button>
     </div>
   </div>`;
 }
-function startReviewWithIds(ids) {
+function startReviewWithIds(ids, blind=false) {
   if (!ids.length) return toast('没有符合条件的错题', 'info');
-  state.review = { queue: ids.slice(), index: 0, revealed: false, results: { again: 0, hard: 0, good: 0, easy: 0 }, total: ids.length };
+  state.review = { blind, queue: ids.slice(), index: 0, revealed: false, results: { again: 0, hard: 0, good: 0, easy: 0 }, total: ids.length };
   reviewStartedAt = Date.now();
   reviewHints = {};
   groupReviewQueue();
@@ -7628,7 +7817,7 @@ function startFilteredReview() {
   if (scope === 'due') pool.sort((a, b) => String(a.nextReview || '').localeCompare(String(b.nextReview || '')));
   else pool.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
   if (count !== 'all') pool = pool.slice(0, Number(count) || 10);
-  startReviewWithIds(pool.map((q) => q.id));
+  startReviewWithIds(pool.map((q) => q.id), $('#blindMode').checked);
 }
 
 const baseRenderReviewPageV2 = renderReviewPage;
@@ -8063,7 +8252,7 @@ function openAccount(register = false) {
       </div>
       <button type="button" class="btn btn-primary" data-account-action="sync"><span>立即同步</span></button>
       <button type="button" class="btn btn-ghost" data-account-action="import">${icon('upload')}<span>从本机导入错题</span></button>
-      <p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 12 MB。</p>
+      <p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 24 MB。</p>
       <p id="accountMessage" role="alert" hidden></p>
       <button type="button" class="btn btn-ghost" data-account-action="logout"><span>退出登录，返回本机题库</span></button>
     </div>` : `<form id="accountForm" method="post" novalidate>
@@ -8085,7 +8274,7 @@ function openAccount(register = false) {
       <div class="field" id="accountRepeat" hidden>
         <label for="accountConfirm">确认密码</label>
         <input class="input" type="password" id="accountConfirm" name="confirm" autocomplete="new-password" required>
-        <small class="account-warning">密码无法找回，请妥善保管。每个账号可同步 12 MB 题库。</small>
+        <small class="account-warning">密码无法找回，请妥善保管。每个账号可同步 24 MB 题库。</small>
       </div>
       <p id="accountMessage" role="alert" hidden></p>
       <button type="submit" class="btn btn-primary" id="accountSubmit">登录</button>
