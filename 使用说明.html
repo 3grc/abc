@@ -46,7 +46,7 @@ td:first-child{white-space:nowrap}
   <div class="hero">
     <div class="kicker">MISTAKE ARCHIVE · MANUAL</div>
     <h1>错题拾遗 · 完整使用说明</h1>
-    <p>适用于 v2.3。包含安装、同步、AI、拍照、备份、复习、思维导图，以及常见卡住的地方。</p>
+    <p>适用于 v2.4。包含安装、同步、AI、拍照、备份、复习、思维导图，以及常见卡住的地方。</p>
   </div>
 
   <div class="search"><input id="helpSearch" placeholder="搜索问题，例如：Token、Gist、相机、404、备份……"></div>
@@ -177,7 +177,7 @@ td:first-child{white-space:nowrap}
     </ol>
     <h3>能做什么</h3>
     <ul>
-      <li>错题详情底部：AI 分析、AI 相似题</li>
+      <li>错题详情底部：AI 分析、AI 举一反三</li>
       <li>在左侧导航栏或手机右上角的「···」中打开 AI 学习助手</li>
       <li>设置：本周学习建议、网站改进建议</li>
       <li>录题保存：自动识别学科/章节/知识点/具体考题项目/题型/错因/标签</li>
@@ -192,7 +192,7 @@ td:first-child{white-space:nowrap}
       <tr><td>429 / 请求太频繁</td><td>连续点击太快</td><td>等一会儿再试</td></tr>
       <tr><td>AI 分析很慢</td><td>网络或模型排队</td><td>等 5-15 秒；不要重复点</td></tr>
       <tr><td>自动识别太慢</td><td>保存时要等 AI 返回</td><td>等 1-3 秒；或关闭“保存时自动识别”</td></tr>
-      <tr><td>AI 相似题算错</td><td>模型会出错</td><td>点“AI 复核答案”，再进行人工核对</td></tr>
+      <tr><td>AI 举一反三算错</td><td>模型会出错</td><td>点“AI 复核答案”，再进行人工核对</td></tr>
     </table>
     <div class="note">AI 分析会缓存；同一道题不会重复扣费。题目改了才会重新分析。</div>
   </section>
@@ -256,6 +256,9 @@ td:first-child{white-space:nowrap}
 
   <section id="review">
     <h2>09. 复习 / 今日计划</h2>
+    <h3>针对性练习</h3>
+    <p>总览的遗忘预警列出到期的已复习题和已掌握题。错因追踪按原题错因分组，从本版起记录每次选「又忘了」或「有点难」时的错因。个性化组卷按科目和题量从未掌握题中优先选择到期、反复遇阻和薄弱知识点的题。</p>
+    <p>在错题详情点 AI 举一反三，选择换情境、反向提问或易错陷阱。使用已配置的 AI 服务，每次生成一道，核对后再入库。</p>
     <h3>今日计划</h3>
     <p>学习总览按题目统计今日复习进度。同一道题一天复习多次，只计入一道已复习。复习趋势则记录每次评分，可切换近 7 天和近 14 天。</p>
     <p>按 <code>/</code> 或点顶部放大镜可以搜索。电脑上在首页输入关键词后按回车，就能在错题本中查看匹配的题目。</p>
@@ -263,7 +266,7 @@ td:first-child{white-space:nowrap}
     <h3>沉浸复习</h3>
     <ol>
       <li>点“开始今日复习”，进入全屏。</li>
-      <li>在纸上重做后点「拍照作答」，或选相册图片。可裁剪、重拍或移除。每题保留最近一张作答照片，原题图片不变。</li>
+      <li>在纸上重做后点「拍照作答」，或选相册图片。可裁剪、重拍或移除。每题保留最近三张不同的作答照片，可在详情页对比并放大，照片占用同步容量，原题图片不变。</li>
       <li>先自己回忆，按 Space 或点按钮显示答案。</li>
       <li>按 1—4 或点按钮评分：又忘了 / 有点难 / 想起来了 / 很熟练。</li>
       <li>Esc 退出；一轮结束显示总结。</li>
@@ -317,7 +320,7 @@ td:first-child{white-space:nowrap}
 
   <section id="update">
     <h2>12. 更新 / 缓存 / 旧版界面</h2>
-    <p>更新后打开 <code>https://3grc.github.io/abc/?v=2.3</code>，版本号可以强制绕过缓存。</p>
+    <p>更新后打开 <code>https://3grc.github.io/abc/?v=2.4</code>，版本号可以强制绕过缓存。</p>
     <ul>
       <li>电脑：Ctrl + F5 强制刷新。</li>
       <li>手机：完全关掉浏览器再打开。清理数据前务必导出备份。</li>
@@ -333,7 +336,7 @@ td:first-child{white-space:nowrap}
     <table>
       <tr><th>现象</th><th>原因</th><th>处理</th></tr>
       <tr><td>GitHub Pages 404</td><td>Pages 没开启，或分支/目录错</td><td>Settings → Pages → Deploy from branch → main / root</td></tr>
-      <tr><td>线上还是旧版</td><td>没上传新 index，或缓存</td><td>看仓库 index 大小；用 ?v=2.3；清缓存</td></tr>
+      <tr><td>线上还是旧版</td><td>没上传新 index，或缓存</td><td>看仓库 index 大小；用 ?v=2.4；清缓存</td></tr>
       <tr><td>没有“配置向导”</td><td>旧版 index</td><td>上传新版全部文件</td></tr>
       <tr><td>Failed to fetch</td><td>网络/接口被拦截，Supabase 旧版常见</td><td>新版用 DeepSeek/GitHub；检查网络</td></tr>
       <tr><td>401 Bad credentials</td><td>Token 无效/过期/复制不全</td><td>重新生成 Classic Token</td></tr>
@@ -372,7 +375,7 @@ td:first-child{white-space:nowrap}
     <div class="note green">不要发送完整 Token、API Key 或配对二维码截图。</div>
   </section>
 
-  <div class="footer">错题拾遗 · 完整使用说明 · v2.3</div>
+  <div class="footer">错题拾遗 · 完整使用说明 · v2.4</div>
 </div>
 <script>
 (function(){
