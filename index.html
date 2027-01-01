@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172522">
-  <meta name="description" content="错题拾遗 2.5：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
-  <title>错题拾遗 · 2.5</title>
+  <meta name="description" content="错题拾遗 3.0：考研错题按科目、知识点和具体考题项目整理，本地保存，可选云端同步与 AI 教练。">
+  <title>错题拾遗 · 3.0</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
@@ -1963,7 +1963,7 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 #saveSheet {position:sticky;bottom:0}
 @media(max-width:720px){.pad-grid{grid-template-columns:minmax(0,1fr);gap:4px}.pad-grid section{max-height:25vh}.pad-bar .btn{padding:0 8px}.work-dialog{padding:10px}}
 .study-tools {display:flex;align-items:center;padding:12px 0}
-.study-tools button {flex:1;display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#215e51;min-height:36px}
+.study-tools button {border:0;background:transparent;cursor:pointer;flex:1;display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#215e51;min-height:36px}
 .study-tools button+button {border-left:1px solid var(--line)}
 .study-tools button:hover {color:#b4452e}
 .attempts {margin:12px 0;font-size:13px;line-height:1.7}
@@ -2239,6 +2239,40 @@ body.auto-landscape .sidebar-foot { padding-left: 5px !important; padding-right:
 .setting-group .settings-card .hint, .setting-group .sync-install-tip { font-size:12px; }
 .settings-grid .account-card { margin-bottom:6px; }
 @media (max-width: 560px) { .setting-group summary { padding:15px 16px; } }
+.ink-sheet {position:relative;background:white;isolation:isolate;overflow:hidden;border:1px solid #d6dfd7}
+.ink-sheet img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;margin:0;pointer-events:none}
+.ink-sheet canvas {position:relative;background:transparent;display:block}
+.pad-bar .select {height:36px;max-width:150px}
+.branch-form {display:grid;gap:12px}
+.branch-form label {display:grid;gap:4px;font-size:13px}
+.branch-form small {color:#984228}
+#lesson {max-height:46vh;overflow:auto;margin:15px 0}
+#lesson .ai-msg {margin:8px 0}
+.study-main-actions {display:flex;gap:8px;flex-wrap:wrap}
+.study-main-actions .btn {padding:0 15px;gap:6px}
+.study-main-actions .btn-ghost {background:#ffffffeb}
+.study-shortcuts {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.study-shortcuts .btn {min-height:42px}
+.study-shortcuts .study-tools {margin-left:auto;min-width:46%;flex:1;padding:4px}
+.study-shortcuts .study-tools button {font-size:13px}
+#trashButton {width:100%;min-height:44px}
+@media(max-width:700px){
+  .study-main-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .study-main-actions .btn {padding:0 2px;gap:3px;font-size:12px}
+  .study-main-actions .icon {display:none}
+  .study-shortcuts .study-tools {flex-basis:100%}
+  .study-shortcuts>.btn {flex:1}
+  .map-tree .map-leaf {flex-wrap:wrap}
+  .map-tree .map-leaf>div {min-width:100%}
+}
+@media(min-width:900px) and (orientation:landscape) {
+  .pad-grid {grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+  .ink-sheet {max-width:calc(90vh - 140px);margin:auto}
+  .pad-grid section {max-height:78vh}
+}
+
+.field:has(#qSubject) {position:relative}
+.subject-add {border:none;background:transparent;cursor:pointer;position:absolute;right:0;top:0;color:#16634d;font-size:12px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -2483,7 +2517,7 @@ const cloudAccount = (() => {
   }
   function combine(local, cloud) {
     const merged = mergeGist(local,cloud);
-    const ids = new Set(merged.questions.map(q => q.id));
+    const ids = new Set(merged.questions.filter(q=>!q.discardedAt).map(q => q.id));
     merged.logs = merged.logs.filter(l => ids.has(l.qid) && (!merged.resetAt || l.at > merged.resetAt)).slice(-800);
     return merged;
   }
@@ -2502,7 +2536,7 @@ const cloudAccount = (() => {
     }
     if (!questions.length) questions = JSON.parse(localStorage.getItem(LS_QUESTIONS) || '[]');
     const originalPhotos = JSON.parse(localStorage.getItem('cuoti_review_answer_images_v1') || '{}');
-    const guests = questions.map(q=>normalize({...q,reviewPhoto:q.reviewPhoto || originalPhotos[q.id]}))
+    const guests = questions.filter(q=>!q.discardedAt).map(q=>normalize({...q,reviewPhoto:q.reviewPhoto || originalPhotos[q.id]}))
       .filter(q => !sameExample(q, examples.get(q.id)));
     if (!guests.length) return '没有需要导入的本机错题。';
     const ids = new Set(guests.map(q => q.id));
@@ -2510,7 +2544,7 @@ const cloudAccount = (() => {
     const merged = combine({questions:guests.map(incoming),logs},collectGist());
     if (!active()) return;
     await Store.bulk(merged.questions);
-    state.questions = merged.questions;
+    splitTrash(merged.questions);
     state.logs = merged.logs;
     saveLogs();
     render();
@@ -2527,16 +2561,64 @@ const cloudAccount = (() => {
   function auto() {
     if (active() && window.__CUOTI_READY__ && status !== '登录已过期') sync().catch(()=>{});
   }
+  // Each patch is encrypted like a snapshot. Only changed fields cross the wire.
+  function difference(before,after,base) {
+    const prior = new Map(before.questions.map(q=>[q.id,q]));
+    const questions = [];
+    for (const q of after.questions) {
+      const saved = prior.get(q.id);
+      if (!saved) { questions.push(q); continue; }
+      const diff = {id:q.id};
+      for (const k of Object.keys(q)) {
+        if (JSON.stringify(saved[k])!==JSON.stringify(q[k])) diff[k]=q[k];
+      }
+      if (Object.keys(diff).length>1) questions.push(diff);
+    }
+    return {...after,questions,base,order:after.questions.map(q=>q.id)};
+  }
+  function applyPatch(before,delta,base) {
+    const {order,base:expected,...next} = delta;
+    if (expected!==base || !Array.isArray(order)) fail('同步记录不连续，请重新加载。');
+    const entries = new Map(before.questions.map(q=>[q.id,q]));
+    for (const q of delta.questions) entries.set(q.id,{...entries.get(q.id),...q});
+    next.questions = order.map(id=>entries.get(id));
+    if (next.questions.some(q=>!q)) fail('题库缺少记录，已停止同步。');
+    return next;
+  }
+  async function pushChanges(token,json) {
+    if (encoder.encode(json).length>24*1024*1024-32) fail('题库超过 24 MB，请先备份，再整理图片和回收站。');
+    const send = async (str,patch) => {
+      const payload = await seal(str);
+      if (!active()) fail('登录状态已变化。');
+      return call('write',{token,revision,payload,incremental:true,patch});
+    };
+    const parsed=JSON.parse(json);
+    const kept=new Set(parsed.questions.map(q=>q.id));
+    if (revision>0 && remote.questions.every(q=>kept.has(q.id))) {
+      const delta = JSON.stringify(difference(remote,parsed,revision));
+      if (delta.length < json.length) {
+        try { return await send(delta,true); }
+        catch(error) { if (error.code!==413) throw error; }
+      }
+    }
+    return send(json,false);
+  }
   async function exchange() {
     show('同步中');
     for (let attempt=0; attempt<4; attempt++) {
       try {
         const token = session.token;
-        const read = await call('read',{token,revision});
+        const read = await call('read',{token,revision,incremental:true});
         if (!active()) return;
         if (!read.unchanged) {
-          if (!Number.isSafeInteger(read.revision) || (read.revision && !read.payload)) fail('云端数据不完整，已停止同步。');
-          remote = read.payload ? await unseal(read.payload) : gistEmpty();
+          const patches=read.patches||[];
+          if (!Number.isSafeInteger(read.revision) || (read.revision && !read.payload && !patches.length)) fail('云端记录不完整。');
+          let next = read.payload ? await unseal(read.payload) : patches.length ? remote : gistEmpty();
+          let base = read.revision-patches.length;
+          if (patches.length && !read.payload && base!==revision) fail('同步版本不一致。');
+          for (const patch of patches) next=applyPatch(next,await unseal(patch),base++);
+          next.questions=next.questions.map(normalize);
+          remote=next;
           revision = read.revision;
         }
         if (!remote || revision !== read.revision) fail('同步版本不一致。');
@@ -2545,14 +2627,13 @@ const cloudAccount = (() => {
         if (!local.profileUpdatedAt) local.profile = {};
         const merged = combine(local,remote);
         const json = JSON.stringify(merged);
-        const needsApply = JSON.stringify(local) !== json;
+        const needsApply = JSON.stringify(local) !== JSON.stringify({...merged,questions:[
+          ...merged.questions.filter(q=>!q.discardedAt),...merged.questions.filter(q=>q.discardedAt)
+        ]});
         if (json !== JSON.stringify(remote)) {
-          const payload = await seal(json);
-          if (!active()) return;
-          if (seq !== changes) continue;
-          const wrote = await call('write',{token,revision,payload});
+          const wrote = await pushChanges(token,json);
           if (wrote.revision !== revision+1) fail('无法确认同步结果。');
-          remote = merged;
+          remote = JSON.parse(json);
           revision = wrote.revision;
         }
         if (!active()) return;
@@ -2595,10 +2676,14 @@ const cloudAccount = (() => {
     setInterval(()=>{ if (!document.hidden) auto(); },30000);
   }
   return { login,logout,importLocal,sync,auto,changed,incoming,
+    sessions: async revoke => {
+      const data=await call(revoke?'revoke':'devices',{token:session.token});
+      return revoke ? '已退出其他登录。离线设备联网后将不能再同步。' : '有效登录共 '+data.count+' 个，含当前登录。';
+    },
     username:session?.name || '', get status(){return status;}, get detail(){return detail;}, get busy(){return Boolean(running);} };
 })();
 
-const APP_VERSION = '2.5';
+const APP_VERSION = '3.0';
 const DB_NAME = accountPrefix + 'cuoti_shiyi_db';
 const STORE = 'questions';
 const LS_QUESTIONS = 'cuoti_shiyi_questions_v1';
@@ -2806,6 +2891,9 @@ function normalize(raw = {}) {
     photoAt: typeof raw.photoAt === 'string' ? raw.photoAt : '',
     reviewPhoto: typeof raw.reviewPhoto === 'string' && raw.reviewPhoto.startsWith('data:image/') ? raw.reviewPhoto : '',
     starred: Boolean(raw.starred),
+    parentId: String(raw.parentId||''),
+    discardedAt: raw.discardedAt || '',
+    pastLogs: Array.isArray(raw.pastLogs) ? raw.pastLogs : [],
     aiGenerated: Boolean(raw.aiGenerated),
     aiVerified: Boolean(raw.aiVerified),
     status,
@@ -3110,6 +3198,7 @@ function updateNav() {
   $$('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.route === state.route));
 }
 function render() {
+  for (const q of state.questions) addSubject(q.subject);
   const meta = ROUTES[state.route] || ROUTES.dashboard;
   document.title = `${meta[1]} · 错题拾遗`;
   if ($('#pageTitle')) $('#pageTitle').textContent = meta[1];
@@ -3299,7 +3388,7 @@ async function saveForm(old) {
   const base = old || normalize({ id: uid(), status: d.status || 'new' });
   const aiGenerated = d.aiGenerated !== undefined ? d.aiGenerated === '1' : Boolean(base.aiGenerated);
   const aiVerified = d.aiVerified !== undefined ? d.aiVerified === '1' : Boolean(base.aiVerified);
-  const q = normalize({ ...base, subject: d.subject, topic: d.topic, chapter: d.chapter, source: d.source, type: d.type, item: d.item, difficulty: d.difficulty,
+  const q = normalize({ ...base, parentId:d.parentId||base.parentId, subject: d.subject, topic: d.topic, chapter: d.chapter, source: d.source, type: d.type, item: d.item, difficulty: d.difficulty,
     question: d.question, ocrText: base.ocrText || '', myAnswer: d.myAnswer, answer: d.answer, analysis: d.analysis, reason: d.reason,
     tags: d.tags, images: state.formImages, starred: d.starred === '1', status: d.status, aiGenerated, aiVerified, updatedAt: now });
   if (isNew) {
@@ -3331,12 +3420,151 @@ async function saveForm(old) {
 }
 
 /* ---------------- detail ---------------- */
+function progressFor(q) {
+  const children=state.questions.filter(v=>v.parentId===q.id);
+  const linked=new Set(children.map(v=>v.id));
+  let stage=0, day='';
+  for (const log of state.logs) {
+    if (log.qid!==q.id && !linked.has(log.qid)) continue;
+    if (['hard','again'].includes(log.rating)) { stage=0; day=''; continue; }
+    if (!log.blind || !['good','easy'].includes(log.rating)) continue;
+    if (stage===0 && log.qid===q.id) stage=1;
+    else if (stage===1 && linked.has(log.qid)) { stage=2; day=log.date; }
+    else if (stage===2 && log.qid===q.id && log.date>day) stage=3;
+  }
+  return {stage,day,variant:children[0],label:['独立做原题','通过变式题','隔天抽查','已毕业'][stage]};
+}
+function smartReview() {
+  const now=today();
+  const candidates=[];
+  const variants=new Set(state.questions.map(q=>q.id));
+  for(const q of state.questions) {
+    if(q.parentId && variants.has(q.parentId)) continue;
+    const g=progressFor(q);
+    let target=q;
+    if(g.stage===1 && g.variant) target=g.variant;
+    if(g.stage===2 && g.day>=now) continue;
+    if(g.stage===3 && q.nextReview>now) continue;
+    const recent=state.logs.filter(l=>l.qid===target.id).slice(-3);
+    const misses=recent.filter(l=>['again','hard'].includes(l.rating)).length;
+    const overdue=diffDays(target.nextReview,now);
+    const priority=(overdue>=0?12:0)+Math.min(7,Math.max(0,overdue))+misses*4+(g.stage===2?12:0)+target.difficulty;
+    candidates.push({target,priority});
+  }
+  const queue=candidates.sort((a,b)=>b.priority-a.priority).slice(0,10).map(item=>item.target.id);
+  if(!queue.length) return toast('今天的验证已完成，隔天再来抽查。','info');
+  startReviewWithIds(queue,true);
+}
+function openTutor(q) {
+  if (!aiConfigured()) return aiNeedKey();
+  if (!q.question && !q.ocrText) return toast('请先识别题图文字，再开始逐步讲解','info');
+  const dialog=studyDialog('本题逐步讲解',`<p>${esc(q.question||q.ocrText)}</p>
+    <small>点击发送会把本题文字和本次对话发给已配置的 AI 服务，可能产生费用。关闭后清空对话。</small>
+    <div id="lesson" aria-live="polite"></div>
+    <form class="pad-bar"><input class="input" style="flex:1;min-width:140px" maxlength="800" aria-label="追问" placeholder="输入思路或继续追问">
+    <button class="btn btn-primary">发送</button><button class="btn btn-ghost" type="button">讲第一步</button></form>`);
+  const history=[];
+  const box=$('#lesson'), form=dialog.querySelector('form'), input=form.querySelector('input');
+  const next=form.querySelector('[type=button]');
+  async function ask(text) {
+    if (!text || next.disabled) return;
+    form.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const bubble=chatBubble('user',text);
+    box.append(bubble);
+    const note=chatBubble('assistant','正在思考…');
+    box.append(note);
+    form.scrollIntoView({block:'nearest'});
+    const user={role:'user',content:text};
+    try {
+      const answer=await callDeepSeek([{role:'system',content:'你是循序渐进的辅导老师。以题干为材料，每次只讲一个关键步骤，解释为什么，结尾提出一个检查问题。若学生追问，先解答疑点。只在学生要求时展开完整答案。不要照抄参考答案。'},
+        {role:'user',content:qText(q)},...history.slice(-12),user],1200,false);
+      history.push(user,{role:'assistant',content:answer});
+      note.replaceWith(chatBubble('assistant',answer));
+      chatMath(box);
+      next.textContent='下一步';
+      input.value='';
+    } catch(error) { note.replaceWith(chatBubble('assistant',error.message)); }
+    finally {
+      form.querySelectorAll('button').forEach(b=>b.disabled=false);
+      if(dialog.open) form.scrollIntoView({block:'nearest'});
+    }
+  }
+  form.onsubmit=e=>{e.preventDefault();ask(input.value.trim());};
+  next.onclick=()=>ask(history.length?'继续讲下一步':'请从第一步开始。');
+}
+
+function addSubject(name) {
+  const subject=String(name||'').trim();
+  if (!subject || subject.length>30 || subject==='all' || Object.prototype.hasOwnProperty.call(Object.prototype,subject)) return;
+  if (!SUBJECTS.includes(subject)) SUBJECTS.push(subject);
+  return subject;
+}
+function editBranch(items) {
+  const first=items[0];
+  const dialog=studyDialog('编辑知识点',`<form class="branch-form">
+    <p>将同步修改该节点下的 ${items.length} 道错题。</p>
+    <label>科目<input class="input" name="subject" list="subjectNames" value="${esc(first.subject)}" maxlength="30" required></label>
+    <datalist id="subjectNames">${options(SUBJECTS,first.subject)}</datalist>
+    <label>章节<input class="input" name="chapter" value="${esc(first.chapter||inferChapter(first.subject,first.topic))}" maxlength="60"></label>
+    <label>知识点<input class="input" name="topic" value="${esc(first.topic)}" maxlength="80" required></label>
+    <button class="btn btn-primary">保存修改</button><small role="alert"></small></form>`);
+  dialog.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const form=e.target, data=Object.fromEntries(new FormData(form));
+    const subject=addSubject(data.subject);
+    if(!subject || !data.topic.trim()) { form.querySelector('small').textContent='请检查科目和知识点名称'; return; }
+    const edits=new Map(items.map(q=>[q.id,{...q,subject,chapter:data.chapter.trim(),topic:data.topic.trim(),updatedAt:new Date().toISOString()}]));
+    const updated=state.questions.map(q=>edits.get(q.id)||q);
+    form.querySelector('button').disabled=true;
+    try {
+      await Store.bulk(Store.mode==='idb'?[...edits.values()]:updated);
+      state.questions=updated;
+      dialog.close();
+      render();
+      openMindMap();
+      $('#mindmapSubject').value=subject;
+      $('#mindmapSubject').onchange();
+    } catch { form.querySelector('button').disabled=false; form.querySelector('small').textContent='保存失败，请重试'; }
+  };
+}
+
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('[data-learn]');
+  if (!btn) return;
+  const action=btn.dataset.learn;
+  if(action==='smart') return smartReview();
+  if(action==='capture') {
+    openForm();
+    if (!state.formImages.length) $('#cameraInput').click();
+    return;
+  }
+  if(action==='new-subject') {
+    const subject=addSubject(prompt('新科目名称，最多 30 个字'));
+    if(!subject) return;
+    const select=$('#qSubject');
+    select.innerHTML=options(SUBJECTS,subject);
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    return;
+  }
+  const q=state.questions.find(q=>q.id===btn.dataset.id);
+  if(!q) return;
+  if(action==='teach') openTutor(q);
+  if(action==='verify') { closeModal();startReviewWithIds([q.id],true); }
+});
+
 function verificationHTML(q) {
+  const root=state.questions.find(item=>item.id===q.parentId)||q;
+  const g=progressFor(root);
+  const target=g.stage===1?g.variant:root;
   const checks = state.logs.filter(l=>l.qid===q.id && l.blind);
   const wins = checks.filter(l=>['good','easy'].includes(l.rating));
   const days = new Set(wins.map(l=>l.date)).size;
   return `<div class="answer-block"><div class="answer-label">掌握验证 · ${q.aiGenerated?'AI 变式':'原题'}</div>
-    <p class="answer-text">${checks.length ? `独立重做自评通过 ${wins.length}/${checks.length} 次，共 ${days} 天通过。${days<2?'建议隔天再做一次。':''}` : '在今日复习勾选「独立重做」，隐藏提示和历史作答。'}</p></div>`;
+    <p class="answer-text">${checks.length ? `独立重做自评通过 ${wins.length}/${checks.length} 次，共 ${days} 天通过。${days<2?'建议隔天再做一次。':''}` : '在今日复习勾选「独立重做」，隐藏提示和历史作答。'}</p>
+    <p class="answer-text">毕业进度 ${g.stage}/3 · ${g.label}。独立完成原题和关联变式后，隔天再通过原题。遇阻后重新验证。</p>
+    <div class="setting-actions"><button class="btn btn-ghost btn-sm" data-learn="teach" data-id="${esc(q.id)}">AI 逐步讲解</button>
+    ${!target?`<button class="btn btn-primary btn-sm" data-ai-action="similar" data-id="${esc(root.id)}">生成关联变式</button>`:
+    `<button class="btn btn-primary btn-sm" data-learn="verify" data-id="${esc(target.id)}" ${g.stage===2&&g.day>=today()?'disabled':''}>${g.stage===3?'再次验证':g.label}</button>`}</div></div>`;
 }
 function openDetail(id) {
   const q = state.questions.find((x) => x.id === id);
@@ -3422,7 +3650,8 @@ async function rate(rating) {
   state.logs.push({ id: uid('log'), qid: q.id, date: today(), rating, reason, blind:Boolean(session.blind), at: new Date().toISOString() });
   saveLogs();
   if (session.blind) {
-    try { appStorage.removeItem('paper-pad-'+q.id+'-blind'); } catch {}
+    try { appStorage.removeItem('paper-pad-'+q.id+'-blind');
+      q.images.forEach((_,i)=>appStorage.removeItem('paper-pad-'+q.id+'-blind-img'+i)); } catch {}
   }
   session.fresh=false;
   session.index++;
@@ -3439,14 +3668,59 @@ function closeReview() {
 }
 
 /* ---------------- actions ---------------- */
+function splitTrash(rows) {
+  state.trash=rows.filter(q=>q.discardedAt);
+  state.questions=rows.filter(q=>!q.discardedAt);
+}
+async function expireTrash() {
+  for (const q of state.trash || []) {
+    if (!(Date.now()-Date.parse(q.discardedAt)>=30*86400000)) continue;
+    await Store.remove(q.id);
+    state.trash=state.trash.filter(item=>item.id!==q.id);
+  }
+}
+async function openTrash() {
+  await expireTrash();
+  openModal(`<div class="modal-head"><h2 class="modal-title">回收站</h2><button class="icon-btn" data-action="close-modal">${icon('x')}</button></div>
+    <div class="modal-body"><p class="card-sub">单题删除后保留 30 天，占用题库容量。清空题库会同时清空回收站。</p>
+    ${state.trash.map((q,i)=>`<div class="map-leaf"><div>${esc(titleOf(q))}<small>${esc(q.subject)} · ${fmtDateTime(q.discardedAt)} 删除</small></div>
+    <button class="btn btn-primary btn-sm" data-undo-trash="${i}">恢复</button><button class="btn btn-ghost btn-sm" data-purge="${i}">彻底删除</button></div>`).join('')||'<p class="empty-mini">回收站为空</p>'}</div>`);
+  $('#modalRoot .modal-body').onclick=async e=>{
+    const btn=e.target.closest('[data-undo-trash],[data-purge]');
+    if (!btn || btn.disabled) return;
+    const q=state.trash[Number(btn.dataset.undoTrash??btn.dataset.purge)];
+    if (!q) return;
+    btn.disabled=true;
+    try {
+      if (btn.hasAttribute('data-purge')) {
+        if (!confirm('彻底删除后无法从回收站恢复，继续吗？')) return;
+        await Store.remove(q.id);
+      } else {
+        const item={...q,discardedAt:'',pastLogs:[],updatedAt:new Date().toISOString()};
+        await Store.put(item);
+        state.questions.unshift(item);
+        state.logs.push(...q.pastLogs);
+        state.logs.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+        saveLogs();
+      }
+      state.trash=state.trash.filter(item=>item.id!==q.id);
+      render();
+      await openTrash();
+    } catch { toast('操作失败，请重试','error'); }
+    finally {btn.disabled=false;}
+  };
+}
 async function del(id) {
   const q = state.questions.find((x) => x.id === id);
-  if (!q || !confirm(`确定删除“${titleOf(q)}”吗？`)) return;
+  if (!q || !confirm(`将“${titleOf(q)}”移至回收站？30 天内可恢复。`)) return;
   try {
-    await Store.remove(id);
+    const now=new Date().toISOString();
+    const item={...q,discardedAt:now,updatedAt:now,pastLogs:state.logs.filter(l=>l.qid===id)};
+    await Store.put(item);
+    state.trash.unshift(item);
     state.questions = state.questions.filter((x) => x.id !== id);
     state.logs = state.logs.filter((l) => l.qid !== id);
-    saveLogs(); closeModal(); render(); toast('已删除');
+    saveLogs(); closeModal(); render(); toast('已移至回收站，30 天内可恢复');
   } catch { toast('删除失败', 'error'); }
 }
 async function star(id) {
@@ -3525,7 +3799,7 @@ function printList(scope) {
   window.addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; }, { once: true });
 }
 async function clearAll() {
-  if (!confirm(accountSession ? '确定清空当前账号的全部错题和复习记录吗？其他设备也将同步清空。建议先导出备份。' : '确定清空全部错题和复习记录吗？建议先导出 JSON 备份。')) return;
+  if (!confirm(accountSession ? '确定清空当前账号的全部错题、回收站和复习记录吗？其他设备也将同步清空。建议先导出备份。' : '确定清空全部错题、回收站和复习记录吗？建议先导出 JSON 备份。')) return;
   try { await Store.clear(); state.questions = []; state.logs = []; saveLogs(); safeSet(LS_SEEDED, '1'); closeModal(); render(); toast('已清空'); }
   catch { toast('清空失败', 'error'); }
 }
@@ -3633,6 +3907,8 @@ async function init() {
     await Store.init();
     try { state.questions = (await withTimeout(Store.all(), 2200, '读取超时')).map(normalize); }
     catch { Store.mode = 'local'; state.questions = Store.local().map(normalize); }
+    splitTrash(state.questions);
+    await expireTrash();
     state.logs = loadLogs();
     if (!accountSession && !state.questions.length && safeGet(LS_SEEDED) !== '1') {
       state.questions = seedQuestions();
@@ -3915,6 +4191,7 @@ function enhanceKaoyanForm() {
   source.setAttribute('placeholder', '例：2025真题');
   const tags = $('#qTags');
   if (tags) tags.setAttribute('placeholder', '例：马原, 剩余价值, 选择题');
+  if (!$('#newSubject')) subject.insertAdjacentHTML('beforebegin','<button type="button" class="subject-add" id="newSubject" data-learn="new-subject">＋ 新科目</button>');
   const subjectLabel = document.querySelector('label[for="qSubject"]');
   if (subjectLabel) subjectLabel.innerHTML = '科目 <span class="req">*</span>';
   const topicList = ensureDatalist('kyTopicList');
@@ -4000,12 +4277,15 @@ Store.remove = async (id) => {
 };
 Store.clear = async () => {
   await gistRawClear();
+  state.trash=[];
   gistMeta.resetAt = new Date().toISOString();
   gistMeta.deleted = {};
   saveGistMeta();
   scheduleGist();
 };
-Store.bulk = async (items) => { await gistRawBulk(items); scheduleGist(); };
+Store.bulk = async (items) => {
+  if (Store.mode!=='idb' && state.trash?.length) items=[...state.trash,...items];
+  await gistRawBulk(items); scheduleGist(); };
 saveLogs = function () { gistRawSaveLogs(); scheduleGist(); };
 if (gistRawSaveKyProfile) {
   saveKyProfile = function () {
@@ -4107,7 +4387,7 @@ function mergeGist(local, remote) {
 }
 function collectGist() {
   return {
-    questions: state.questions,
+    questions: [...state.questions,...(state.trash||[])],
     deleted: gistMeta.deleted,
     logs: state.logs,
     profile: typeof kyProfile === 'object' ? kyProfile : {},
@@ -4170,7 +4450,7 @@ async function applyGist(data, version, updatedAt) {
   const d = data && typeof data === 'object' ? data : gistEmpty();
   const questions = Array.isArray(d.questions) ? d.questions.map(normalize) : [];
   await gistRawBulk(questions, true);
-  state.questions = questions;
+  splitTrash(questions);
   state.logs = Array.isArray(d.logs) ? d.logs.slice(-1000) : [];
   gistMeta.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
   gistMeta.resetAt = d.resetAt || null;
@@ -4462,9 +4742,9 @@ const SYLLABUS = {
 };
 
 function syllabusChapters(subject) {
-  if (SYLLABUS[subject]) return Object.keys(SYLLABUS[subject]);
-  const mods = (typeof KY_MODULES !== 'undefined' && KY_MODULES[subject]) || [];
-  return mods.length ? mods : ['自定义'];
+  const chapters=SYLLABUS[subject]?Object.keys(SYLLABUS[subject]):KY_MODULES[subject]||[];
+  const extra=state.questions.filter(q=>q.subject===subject&&q.chapter).map(q=>q.chapter);
+  return [...new Set([...chapters,...extra,'自定义'])];
 }
 function syllabusPoints(subject, chapter) {
   return (SYLLABUS[subject] && SYLLABUS[subject][chapter]) || ['自定义'];
@@ -4705,7 +4985,7 @@ function openMindMap() {
       if (!topics.has(name)) topics.set(name, []);
       topics.get(name).push(q);
     }
-    const queues = [];
+    const queues = [], nodes=[];
     const practice = (list, label) => {
       if (!list.length) return '';
       const index = queues.push(list.map(q => q.id)) - 1;
@@ -4727,10 +5007,12 @@ function openMindMap() {
             return `<div class="map-leaf"><div><strong>${esc(name)}</strong>
               <small>已掌握 ${done}/${list.length}${count ? ' · <b>反复卡住 '+count+'</b>' : ''}</small>
               <progress max="${list.length}" value="${done}" aria-label="已掌握"></progress></div>
-              ${weak.length ? practice(weak,'重做') : practice(list,'抽查')}</div>`;
+              ${weak.length ? practice(weak,'重做') : practice(list,'抽查')}<button class="btn btn-ghost btn-sm" data-edit-node="${nodes.push(list)-1}">编辑</button></div>`;
           }).join('')}</details>`;
       }).join('')}</div>`;
     canvas.onclick = event => {
+      const edit=event.target.closest('[data-edit-node]');
+      if(edit) return editBranch(nodes[Number(edit.dataset.editNode)]);
       const button = event.target.closest('[data-drill]');
       if (!button) return;
       const ids = queues[Number(button.dataset.drill)];
@@ -5319,6 +5601,7 @@ document.addEventListener('click', (event) => {
       const d = document.querySelector(`input[name="difficulty"][value="${lastSimilar.difficulty}"]`);
       if (d) d.checked = true;
       const form = $('#questionForm');
+      if (form && src) form.insertAdjacentHTML('beforeend',`<input type="hidden" name="parentId" value="${esc(src.parentId||src.id)}">`);
       if (form) form.insertAdjacentHTML('beforeend', '<input type="hidden" name="aiGenerated" value="1"><input type="hidden" name="aiVerified" value="1">');
     }, 30);
   }
@@ -6489,7 +6772,7 @@ function weakTopics() {
   if (!state.questions.length) return '';
   return `<section class="study-panel focus-topics">
     <div class="panel-title"><h2>${icon('layers')}${top.length ? '薄弱知识点' : '知识点练习'}</h2>
-      <button data-syllabus-action="mindmap">思维导图 ${icon('chevron','icon-sm')}</button>
+      <button data-syllabus-action="browse">知识框架 ${icon('chevron','icon-sm')}</button>
     </div>
     <div class="focus-list">${top.map(([name, n], i) => `<button data-weak="${esc(name)}">
       <b>0${i + 1}</b><span>${esc(name)}</span><small>${n} 道</small>${icon('chevron','icon-sm')}
@@ -6519,16 +6802,18 @@ function renderDashboard() {
       ${goal ? `<div class="study-progress">
         <span class="study-track"><i style="width:${100*reviewed/goal}%"></i></span>已完成 ${reviewed} / ${goal} 道
       </div>` : `<div class="study-progress">${total ? '随机抽一道，巩固学过的知识。' : '拍照、粘贴图片或输入题干，即可开始。'}</div>`}
-      <button class="btn btn-primary" ${total ? `data-action="start-review" data-mode="${due ? 'due' : 'random'}"` : 'data-action="add"'}>
+      <div class="study-main-actions"><button class="btn btn-primary" ${total ? `data-action="start-review" data-mode="${due ? 'due' : 'random'}"` : 'data-action="add"'}>
         ${due ? '开始今日复习' : total ? '随机复习一道' : '新增错题'}${icon('arrow')}
       </button>
+      <button class="btn btn-ghost" data-learn="capture">${icon('image')}拍照录题</button>
+      <button class="btn btn-ghost" data-library>${icon('book')}错题本</button></div>
     </section>
     <div class="study-metrics">
       ${metrics.map(([ic, color, label, num, unit, route]) => `<button class="study-panel metric" ${route === 'questions' ? 'data-library' : `data-route="${route}"`}>
         <span class="metric-icon ${color}">${icon(ic)}</span><span>${label}<strong>${num}<small>${unit}</small></strong></span>
       </button>`).join('')}
     </div>
-    ${studyTools()}
+    ${total?`<div class="study-shortcuts"><button class="btn btn-primary" data-learn="smart">${icon('target')}智能复习</button><button class="btn btn-ghost" data-syllabus-action="mindmap">${icon('tree')}思维导图</button>${studyTools()}</div>`:''}
     <div class="study-columns">
       <section class="study-panel recent-panel">
         <div class="panel-title"><h2>${icon('clock')}最近错题</h2><button data-library>查看全部 ${icon('chevron','icon-sm')}</button></div>
@@ -6716,7 +7001,8 @@ function groupSettings() {
     ['帮助与快捷键','help',/.*/]
   ];
   const cards = Array.from(grid.children);
-  grid.innerHTML = accountCard();
+  grid.innerHTML = accountCard() + `<button class="btn btn-ghost" id="trashButton">回收站 · ${state.trash?.length||0}</button>`;
+  $('#trashButton').onclick=openTrash;
   grid.dataset.grouped = '1';
   for (const [name, ic, match] of groups) {
     const group = document.createElement('details');
@@ -7428,63 +7714,132 @@ function studyDialog(title, html) {
 }
 
 function openPaperPad(q) {
-  const session = state.review;
-  const key = 'paper-pad-'+q.id+(session.blind ? '-blind' : '');
-  const dialog = studyDialog('手写草稿纸',`<div class="pad-grid">
+  const session=state.review;
+  const dialog=studyDialog('无限草稿纸',`<div class="pad-grid">
     <section>${esc(q.question)}${q.images.map(src=>`<img src="${esc(src)}" alt="题图">`).join('')}</section>
-    <div><div class="pad-bar"><button class="btn btn-ghost btn-sm" id="rubber">橡皮擦</button>
-    <button class="btn btn-ghost btn-sm" id="undoInk">撤销</button><button class="btn btn-ghost btn-sm" id="blankInk">清空</button>
-    <button class="btn btn-primary btn-sm" id="useInk">保存为作答</button></div>
-    <canvas width="1200" height="1200"></canvas><small id="inkStatus">草稿仅存本机，保存为作答后可同步。</small></div></div>`);
-  const canvas = dialog.querySelector('canvas'), ctx = canvas.getContext('2d');
-  let lines = [], pointer = null, erase = false;
-  try { lines = JSON.parse(safeGet(key)||'[]'); } catch {}
-  function segment(a,b,rub) {
-    ctx.strokeStyle = rub ? '#fff' : '#172e32';
-    ctx.lineWidth = rub ? 44 : 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(...a);
-    ctx.lineTo(...b);
-    ctx.stroke();
-  }
+    <div><div class="pad-bar">
+      <select class="select" id="surface" aria-label="纸张"><option value="-1">空白草稿</option>${q.images.map((_,i)=>`<option value="${i}">批注题图 ${i+1}</option>`).join('')}</select>
+      <select class="select" id="pen" aria-label="画笔"><option value="#172e32">墨笔</option><option value="#c13c27">红笔</option><option value="#1652b2">蓝笔</option></select>
+      <button class="btn btn-ghost btn-sm" id="moveInk">平移</button>
+      <button class="btn btn-ghost btn-sm" id="rubber">橡皮擦</button>
+      <button class="btn btn-ghost btn-sm" id="undoInk">撤销</button>
+      <button class="btn btn-ghost btn-sm" id="blankInk">清空</button>
+      <button class="btn btn-ghost btn-sm" id="homeInk">回原点</button>
+      <button class="btn btn-primary btn-sm" id="useInk">保存为作答</button></div>
+    <div class="ink-sheet"><img hidden alt="批注底图"><canvas width="1200" height="1200"></canvas></div>
+    <small id="inkStatus"></small></div></div>`);
+  const canvas=dialog.querySelector('canvas'), ctx=canvas.getContext('2d');
+  const bg=dialog.querySelector('.ink-sheet img'), status=$('#inkStatus');
+  const pointers=new Map();
+  let x=0,y=0,z=1,tool='pen',lines=[],key,writing=false;
   function redraw() {
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0,0,1200,1200);
-    for (const line of lines) line.points.forEach((pt,i)=>segment(line.points[i-1]||pt,pt,line.erase));
+    ctx.resetTransform();
+    ctx.clearRect(0,0,1200,1200);
+    ctx.setTransform(z,0,0,z,x,y);
+    bg.style.transform=`translate(${x/12}%,${y/12}%) scale(${z})`;
+    for (const line of lines) {
+      ctx.globalCompositeOperation=line.erase?'destination-out':'source-over';
+      ctx.strokeStyle=line.color||'#172e32';
+      ctx.lineWidth=line.erase?44:4;
+      ctx.lineCap=ctx.lineJoin='round';
+      ctx.beginPath();
+      const [a,b]=line.points[0];
+      ctx.moveTo(a-.01,b);
+      for (const point of line.points) ctx.lineTo(...point);
+      ctx.stroke();
+    }
   }
   function save() {
-    $('#inkStatus').textContent = safeSet(key,JSON.stringify(lines)) ? '草稿已保存在本机' : '本机空间不足，请保存为作答';
+    const ok=safeSet(key,JSON.stringify({x,y,z,lines}));
+    status.textContent=ok?'草稿已存本机 · 双指移动缩放，保存当前画面为作答':'草稿存储空间不足，请尽快保存为作答';
   }
-  function draw(e) {
-    if (e.pointerId !== pointer) return;
-    const box = canvas.getBoundingClientRect();
-    const pt = [Math.round((e.clientX-box.left)*1200/box.width),Math.round((e.clientY-box.top)*1200/box.height)];
-    const line = lines[lines.length-1];
-    segment(line.points[line.points.length-1]||pt,pt,line.erase);
-    line.points.push(pt);
+  function load() {
+    const index=Number($('#surface').value);
+    key='paper-pad-'+q.id+(session.blind?'-blind':'')+(index<0?'':'-img'+index);
+    bg.hidden=index<0;
+    if(index>=0) bg.src=q.images[index];
+    let data;
+    try { data=JSON.parse(safeGet(key)); } catch {}
+    lines=Array.isArray(data)?data:data?.lines||[];
+    x=data?.x||0; y=data?.y||0; z=data?.z||1;
+    status.textContent='双指缩放或使用平移 · 笔迹仅存本机，保存当前画面为作答';
+    redraw();
   }
-  canvas.onpointerdown = e => {
-    if (pointer!==null) return;
-    pointer = e.pointerId;
-    canvas.setPointerCapture(pointer);
-    lines.push({erase,points:[]});
-    draw(e);
+  function position(e) {
+    const box=canvas.getBoundingClientRect();
+    return [(e.clientX-box.left)*1200/box.width,(e.clientY-box.top)*1200/box.height];
+  }
+  function point([a,b]) { return [Math.round((a-x)/z),Math.round((b-y)/z)]; }
+  function zoom(oldCenter,newCenter,factor) {
+    const next=clamp(z*factor,.15,6);
+    x=newCenter[0]-(oldCenter[0]-x)*next/z;
+    y=newCenter[1]-(oldCenter[1]-y)*next/z;
+    z=next;
+  }
+  canvas.onpointerdown=e=>{
+    if (pointers.size>=2) return;
+    const p=position(e);
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,p);
+    if(pointers.size===2) {
+      if(writing && lines[lines.length-1].points.length<4) lines.pop();
+      writing=false;
+    } else if (tool!=='move') {
+      writing=true;
+      lines.push({erase:tool==='erase',color:$('#pen').value,points:[point(p)]});
+    }
+    redraw();
   };
-  canvas.onpointermove = draw;
-  canvas.onlostpointercapture = e => { if (e.pointerId===pointer) { pointer=null; save(); } };
-  $('#rubber').onclick = e => { erase=!erase; e.target.textContent=erase?'换回笔':'橡皮擦'; };
-  $('#undoInk').onclick = () => { if (pointer===null) { lines.pop(); redraw(); save(); } };
-  $('#blankInk').onclick = () => { if (pointer===null && confirm('清空这份草稿？')) { lines=[]; redraw(); save(); } };
-  $('#useInk').onclick = async e => {
-    if (!lines.some(line=>!line.erase)) { $('#inkStatus').textContent='请先写下解题过程'; return; }
+  canvas.onpointermove=e=>{
+    const old=pointers.get(e.pointerId);
+    if (!old) return;
+    const p=position(e);
+    pointers.set(e.pointerId,p);
+    if(pointers.size===2) {
+      const other=[...pointers.values()].find(t=>t!==p);
+      const mid=a=>[(a[0]+other[0])/2,(a[1]+other[1])/2];
+      const dist=a=>Math.max(1,Math.hypot(a[0]-other[0],a[1]-other[1]));
+      zoom(mid(old),mid(p),dist(p)/dist(old));
+    } else if(writing) lines[lines.length-1].points.push(point(p));
+    else zoom(old,p,1);
+    redraw();
+  };
+  canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);writing=false;save();};
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    zoom(position(e),position(e),e.deltaY > 0 ? .9 : 1.1);
+    redraw();save();
+  },{passive:false});
+  function choose(mode) {
+    tool=mode;
+    $('#rubber').textContent=tool==='erase'?'换回笔':'橡皮擦';
+    $('#moveInk').textContent=tool==='move'?'结束平移':'平移';
+  }
+  $('#surface').onchange=load;
+  $('#pen').onchange=()=>choose('pen');
+  $('#moveInk').onclick=()=>choose(tool==='move'?'pen':'move');
+  $('#rubber').onclick=()=>choose(tool==='erase'?'pen':'erase');
+  $('#homeInk').onclick=()=>{ x=y=0;z=1;redraw();save(); };
+  $('#undoInk').onclick=()=>{ if(!writing){lines.pop();redraw();save();} };
+  $('#blankInk').onclick=()=>{ if(!writing && confirm('清空当前纸张的笔迹？')){lines=[];redraw();save();} };
+  $('#useInk').onclick=async e=>{
+    if (!lines.some(line=>!line.erase)) {status.textContent='请先写下解题过程';return;}
+    const out=document.createElement('canvas');
+    out.width=out.height=1200;
+    const layer=out.getContext('2d');
+    layer.fillStyle='white';layer.fillRect(0,0,1200,1200);
+    if (!bg.hidden) {
+      if (!bg.naturalWidth) {status.textContent='题图加载中，请稍后重试';return;}
+      const ratio=1200/Math.max(bg.naturalWidth,bg.naturalHeight);
+      const w=bg.naturalWidth*ratio,h=bg.naturalHeight*ratio;
+      layer.drawImage(bg,x+(1200-w)*z/2,y+(1200-h)*z/2,w*z,h*z);
+    }
+    layer.drawImage(canvas,0,0);
     e.target.disabled=true;
-    if (await saveReviewPhoto(q,null,canvas.toDataURL('image/jpeg',.86))) {
-      try { appStorage.removeItem(key); } catch {}
-      dialog.close();
-    } else { e.target.disabled=false; dialog.querySelector('small').textContent='保存失败，草稿仍在本机'; }
+    if(await saveReviewPhoto(q,null,out.toDataURL('image/jpeg',.86))) dialog.close();
+    else {e.target.disabled=false;status.textContent='保存失败，草稿仍在本机';}
   };
-  redraw();
+  load();
 }
 
 async function gradeWork(btn,q) {
@@ -7788,7 +8143,7 @@ async function showReviewHint(btn) {
 function reviewFilterHTML() {
   const subjects = [...new Set(state.questions.map((q) => q.subject))];
   return `<div class="review-filter-card">
-    <div><strong>复习前筛选</strong><span>只复习你想刷的范围</span></div>
+    <div><button class="btn btn-ghost btn-sm" data-learn="smart">智能复习 · 最多 10 题</button><strong>复习前筛选</strong><span>只复习你想刷的范围</span></div>
     <div class="review-filter-controls">
       <label>科目<select class="select input" id="reviewFilterSubject"><option value="">全部科目</option>${subjects.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label>
       <label>范围<select class="select input" id="reviewFilterScope"><option value="due">到期复习</option><option value="active">未掌握 + 复习中</option><option value="all">全部错题</option></select></label>
@@ -7913,7 +8268,9 @@ function entryApplyDraft(data) {
   const form = entryRoot();
   if (!data || !form) return;
   entryRestoring = true;
+  if(data.parentId && !form.elements.parentId) form.insertAdjacentHTML('beforeend',`<input type="hidden" name="parentId" value="${esc(data.parentId)}"><input type="hidden" name="aiGenerated" value="1">`);
   // 先更新科目对应的大纲，旧草稿缺少章节时从知识点推断。
+  if (data.subject && !SUBJECTS.includes(data.subject) && addSubject(data.subject)) $('#qSubject').innerHTML=options(SUBJECTS,data.subject);
   const subject = SUBJECTS.includes(data.subject) ? data.subject : $('#qSubject').value;
   const chapter = syllabusChapters(subject).includes(data.chapter)
     ? data.chapter : inferChapter(subject, data.topic);
@@ -8253,6 +8610,7 @@ function openAccount(register = false) {
       <button type="button" class="btn btn-primary" data-account-action="sync"><span>立即同步</span></button>
       <button type="button" class="btn btn-ghost" data-account-action="import">${icon('upload')}<span>从本机导入错题</span></button>
       <p>导入会保留本机题库，跳过未修改的示例题。含照片共可同步 24 MB。</p>
+      <div class="setting-actions"><button class="btn btn-ghost btn-sm" data-account-action="devices">查看登录数量</button><button class="btn btn-ghost btn-sm" data-account-action="revoke">退出其他设备</button></div>
       <p id="accountMessage" role="alert" hidden></p>
       <button type="button" class="btn btn-ghost" data-account-action="logout"><span>退出登录，返回本机题库</span></button>
     </div>` : `<form id="accountForm" method="post" novalidate>
@@ -8352,6 +8710,7 @@ function openAccount(register = false) {
     if (!btn) return;
     if (btn.dataset.accountMode) mode(btn.dataset.accountMode === 'register');
     const action = btn.dataset.accountAction;
+    if (action==='devices' || (action==='revoke' && confirm('其他设备需要重新登录才能同步，本机缓存会保留。继续吗？'))) perform('正在处理…',()=>cloudAccount.sessions(action==='revoke'),'完成');
     if (action === 'sync') perform('正在同步…', () => cloudAccount.sync(), '已完成同步。');
     if (action === 'import' && confirm(`将本机游客题库导入“${username}”并加密同步？未修改的示例题将跳过，本机原题库会保留。`)) {
       perform('正在导入…', () => cloudAccount.importLocal(), '本机导入已完成。');
